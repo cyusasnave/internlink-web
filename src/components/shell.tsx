@@ -10,7 +10,9 @@ import {
   Calendar,
   CheckCircle2,
   FileText,
+  Globe,
   GraduationCap,
+  HelpCircle,
   Home,
   ListChecks,
   LogOut,
@@ -24,6 +26,7 @@ import {
   User,
   Users,
   Volume2,
+  WifiOff,
   VolumeX,
   XCircle,
   type LucideIcon,
@@ -110,6 +113,54 @@ function navFor(role: Role): NavItem[] {
   }
 }
 
+/** Up to five destinations for the phone tab bar (HIG: 3 to 5 peer sections, no "More"). */
+function tabsFor(role: Role): NavItem[] {
+  const all = navFor(role);
+  const pick = (hrefs: string[]) => hrefs.map((h) => all.find((i) => i.href === h)!).filter(Boolean);
+  switch (role) {
+    case "STUDENT":
+      return pick(["/student", "/student/internships", "/student/list", "/student/applications", "/student/messages"]);
+    case "COMPANY":
+      return pick(["/company", "/company/internships", "/company/applications", "/company/messages", "/company/profile"]);
+    case "COORDINATOR":
+      return pick(["/manage", "/manage/companies", "/manage/students", "/manage/applications", "/manage/announcements"]);
+    case "SUPER_ADMIN":
+      return pick(["/manage", "/manage/users", "/manage/companies", "/manage/students", "/manage/applications"]);
+  }
+}
+
+const SHORT_LABEL: Record<string, string> = {
+  "Find internships": "Find",
+  "My applications": "Applications",
+  "Company profile": "Profile",
+  Announcements: "News",
+};
+
+export const HELP_EMAIL = "internships@ur.ac.rw";
+
+/** Shown while the device has no connection, so a failed load is not mistaken for an empty list. */
+function OfflineBanner() {
+  const { t } = useI18n();
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  if (!offline) return null;
+  return (
+    <div className="ui-offline" role="status">
+      <WifiOff {...ICON} style={{ width: 18, height: 18, display: "inline", marginRight: 8, verticalAlign: "-3px" }} />
+      {t("You are offline. Pages will load again when you reconnect.")}
+    </div>
+  );
+}
+
 export function roleLabel(role: Role) {
   switch (role) {
     case "STUDENT":
@@ -177,7 +228,11 @@ export function AppShell({ roles, children }: { roles: Role[]; children: ReactNo
             );
           })}
         </nav>
-        <div className="ui-side-user">
+        <a className="ui-side-item" href={`mailto:${HELP_EMAIL}`} style={{ marginTop: "auto" }}>
+          <HelpCircle {...ICON} />
+          <span>{t("Get help")}</span>
+        </a>
+        <div className="ui-side-user" style={{ marginTop: 8 }}>
           <Avatar name={user.fullName} />
           <div style={{ minWidth: 0 }}>
             <div className="ui-medium">{user.fullName}</div>
@@ -202,8 +257,26 @@ export function AppShell({ roles, children }: { roles: Role[]; children: ReactNo
         </div>
       </aside>
       <main id="main" className="ui-main">
+        <OfflineBanner />
         {children}
       </main>
+      <nav className="ui-tabbar" aria-label={t("Main")}>
+        {tabsFor(user.role).map((item) => {
+          const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+          const badge = item.badge === "list" ? count : item.badge === "messages" ? unreadMessages : 0;
+          return (
+            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
+              <item.icon {...ICON} />
+              <span>{t(SHORT_LABEL[item.label] ?? item.label)}</span>
+              {badge > 0 && (
+                <span className="ui-badge" aria-label={t("{n} new", { n: badge })}>
+                  {badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }
@@ -212,16 +285,20 @@ export function AppShell({ roles, children }: { roles: Role[]; children: ReactNo
 export function Page({ title, actions, children, back }: { title: string; actions?: ReactNode; children: ReactNode; back?: ReactNode }) {
   return (
     <>
-      <div className="ui-top flex-wrap">
-        <div className="mr-auto min-w-0 py-1">
+      <div className="ui-top">
+        <div className="ui-top-title">
           {back}
           <h1 className="ui-heading-l">{title}</h1>
         </div>
-        {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
-        <AudioGuide />
-        <LanguageSwitch />
-        <NotificationsBell />
-        <MobileAccount />
+        {actions && <div className="ui-top-actions">{actions}</div>}
+        <div className="ui-top-tools">
+          <span className="ui-desktop-only">
+            <AudioGuide />
+            <LanguageSwitch />
+          </span>
+          <NotificationsBell />
+          <AccountMenu />
+        </div>
       </div>
       <div className="ui-content" data-readable>
         {children}
@@ -230,37 +307,102 @@ export function Page({ title, actions, children, back }: { title: string; action
   );
 }
 
-/** Settings and log out for small screens, where the sidebar's account area is hidden. */
-function MobileAccount() {
-  const { user, logout } = useAuth();
-  const { t } = useI18n();
+/** Phones: one menu for profile, settings, language, read aloud, help and log out, so the top bar fits. */
+function AccountMenu() {
+  const { user, logout, setUser } = useAuth();
+  const { t, locale, setLocale } = useI18n();
+  const audio = useAudioGuide();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
   if (!user) return null;
-  const settings = user.role === "STUDENT" ? "/student/settings" : user.role === "COMPANY" ? "/company/settings" : "/manage/settings";
+  const base = user.role === "STUDENT" ? "/student" : user.role === "COMPANY" ? "/company" : "/manage";
+  const next: Locale = locale === "en" ? "fr" : "en";
+  const item = "flex items-center gap-3 w-full text-left px-3 rounded-lg hover:bg-grey-50";
+  const go = (href: string) => {
+    setOpen(false);
+    router.push(href);
+  };
+
   return (
-    <div className="ui-mobile-only flex items-center">
-      <Link className="ui-iconbtn" href={settings} aria-label={t("Settings")}>
-        <Settings {...ICON} />
-      </Link>
-      <button
-        type="button"
-        className="ui-iconbtn"
-        aria-label={t("Log out")}
-        onClick={() => {
-          logout();
-          router.replace("/login");
-        }}
-      >
-        <LogOut {...ICON} />
+    <div className="relative ui-mobile-only" ref={box}>
+      <button type="button" className="ui-iconbtn" aria-label={t("Account menu")} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
+        <Avatar name={user.fullName} />
       </button>
+      {open && (
+        <div className="ui-notes-pop">
+          <div className="ui-menu" role="menu" style={{ minWidth: 260 }}>
+            <div className="px-3 py-2">
+              <div className="ui-medium">{user.fullName}</div>
+              <div className="ui-muted">{t(roleLabel(user.role))}</div>
+            </div>
+            {user.role !== "COORDINATOR" && user.role !== "SUPER_ADMIN" && (
+              <button type="button" role="menuitem" className={item} style={{ minHeight: 44 }} onClick={() => go(`${base}/profile`)}>
+                <User {...ICON} /> {t("Profile")}
+              </button>
+            )}
+            <button type="button" role="menuitem" className={item} style={{ minHeight: 44 }} onClick={() => go(`${base}/settings`)}>
+              <Settings {...ICON} /> {t("Settings")}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              style={{ minHeight: 44 }}
+              onClick={() => {
+                setLocale(next);
+                api.patch<typeof user>("/api/account", { locale: next }).then(setUser).catch(() => {});
+              }}
+            >
+              <Globe {...ICON} /> {next === "fr" ? "Français" : "English"}
+            </button>
+            {audio.supported && (
+              <button type="button" role="menuitem" className={item} style={{ minHeight: 44 }} onClick={() => { audio.toggle(); setOpen(false); }}>
+                {audio.speaking ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />} {audio.speaking ? t("Stop reading") : t("Read this page aloud")}
+              </button>
+            )}
+            <a role="menuitem" className={item} style={{ minHeight: 44 }} href={`mailto:${HELP_EMAIL}`}>
+              <HelpCircle {...ICON} /> {t("Get help")}
+            </a>
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              style={{ minHeight: 44 }}
+              onClick={() => {
+                logout();
+                router.replace("/login");
+              }}
+            >
+              <LogOut {...ICON} /> {t("Log out")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 // ---------- audio guide ----------
 
-export function AudioGuide({ onDark }: { onDark?: boolean }) {
-  const { t, locale } = useI18n();
+/** Reads the page aloud with the browser's own voice, in the page's language. */
+export function useAudioGuide() {
+  const { locale } = useI18n();
   const [speaking, setSpeaking] = useState(false);
   const [supported, setSupported] = useState(false);
   const pathname = usePathname();
@@ -272,9 +414,7 @@ export function AudioGuide({ onDark }: { onDark?: boolean }) {
     setSpeaking(false);
   }, [pathname]);
 
-  if (!supported) return null;
-
-  const toggle = () => {
+  const toggle = useCallback(() => {
     const synth = window.speechSynthesis;
     if (speaking) {
       synth.cancel();
@@ -293,8 +433,15 @@ export function AudioGuide({ onDark }: { onDark?: boolean }) {
     synth.cancel();
     synth.speak(u);
     setSpeaking(true);
-  };
+  }, [speaking, locale]);
 
+  return { supported, speaking, toggle };
+}
+
+export function AudioGuide({ onDark }: { onDark?: boolean }) {
+  const { t } = useI18n();
+  const { supported, speaking, toggle } = useAudioGuide();
+  if (!supported) return null;
   return (
     <button type="button" className={cx("ui-iconbtn", onDark && "text-white hover:bg-white/10")} aria-pressed={speaking} aria-label={speaking ? t("Stop reading") : t("Read this page aloud")} title={speaking ? t("Stop reading") : t("Read this page aloud")} onClick={toggle}>
       {speaking ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}

@@ -31,7 +31,7 @@ select.ui-input {
   appearance: none;
   -webkit-appearance: none;
 }
-.ui-side-item .ui-badge {
+html .ui-side-item .ui-badge {
   margin-left: auto;
 }
 .ui-notes-pop {
@@ -87,11 +87,199 @@ select.ui-input {
 }
 @media (max-width: 900px) {
   .ui-mobile-only { display: flex !important; }
-  .ui-nav-actions .ui-btn-primary { display: none; }
-  .ui-nav-in { gap: 8px; }
-  .ui-nav-actions { gap: 0; }
-  .ui-nav-actions .ui-iconbtn { width: 40px; height: 40px; }
-  .ui-logo-word { font-size: 20px; }
+  html .ui-nav-actions .ui-btn-primary { display: none; }
+  html .ui-nav-in { gap: 8px; }
+  html .ui-nav-actions { gap: 0; }
+  html .ui-nav-actions .ui-iconbtn { width: 40px; height: 40px; }
+  html .ui-logo-word { font-size: 20px; }
   .ui-notes-pop { position: fixed; left: 12px; right: 12px; top: 72px; }
   .ui-notes-pop .ui-notes { width: 100%; }
 }
+
+
+/* ---------- Human-centred design and HIG layer ----------
+   Responsive structure, touch targets, focus and safe areas, on top of the design system. */
+
+html {
+  /* Keep focused fields clear of the sticky bars (WCAG 2.4.11 Focus Not Obscured). */
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 120px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Visible keyboard focus on every interactive element, not only buttons. */
+html .ui a:focus-visible,
+html .ui-input:focus-visible,
+html .ui-side-item:focus-visible,
+html .ui-toggle:focus-visible,
+html .ui-checkbox:focus-visible,
+html .ui-bookmark:focus-visible,
+html .ui-star:focus-visible,
+html .ui-tabbar a:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 2px;
+}
+
+/* Tables: fewer columns on small screens instead of a forced 720 px scroll. */
+html .ui-table { min-width: 560px; }
+
+/* Large screens: keep reading width comfortable instead of stretching to the edge. */
+html .ui-top,
+html .ui-content {
+  width: 100%;
+  max-width: 1440px;
+}
+@media (min-width: 1700px) {
+  html .ui-wrap { max-width: 1440px; }
+}
+
+/* Side column of two-column pages never gets narrower than its buttons. */
+html .ui-split {
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+}
+@media (max-width: 1180px) {
+  html .ui-split { grid-template-columns: minmax(0, 1fr); }
+  html .ui-split > .ui-sticky, html .ui-split > aside { position: static; }
+}
+
+/* Tablets and small laptops: the landing nav folds into the menu before it overflows. */
+@media (max-width: 1240px) {
+  html .ui-nav-links { display: none; }
+  html .ui-iconbtn.ui-nav-menu { display: grid; }
+}
+
+/* Status tracker: labels wrap instead of colliding; narrow cards switch to the vertical layout. */
+html .ui-cq { container-type: inline-size; }
+html .ui-tlabel, html .ui-tdate { white-space: normal; }
+@container (max-width: 560px) {
+  html .ui-cq .ui-tracker { flex-direction: column; }
+  html .ui-cq .ui-tstep { display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; padding: 0 0 20px; flex: none; }
+  html .ui-cq .ui-tstep:not(:last-child)::after { top: 36px; bottom: 4px; left: 15px; right: auto; width: 2px; height: auto; }
+  html .ui-cq .ui-tlabel { margin-top: 4px; }
+  html .ui-cq .ui-tdate { grid-column: 2; }
+}
+
+/* Touch screens: every target at least 44 x 44 px (HIG; WCAG 2.5.5 AAA, above 2.5.8's 24 px). */
+@media (pointer: coarse) {
+  html .ui-btn-s, html .ui-chip, html .ui-seg button { min-height: 44px; }
+  html .ui-iconbtn, html .ui-bookmark, html .ui-star { min-width: 44px; min-height: 44px; }
+  html .ui-textbtn, html .ui-link { min-height: 44px; }
+  html .ui-toggle { position: relative; }
+  html .ui-toggle::before { content: ""; position: absolute; inset: -10px -2px; }
+  html .ui-checkbox { min-height: 44px; }
+}
+
+/* Hover effects only where a pointer can hover, so taps don't leave cards stuck "raised". */
+@media (hover: none) {
+  html .ui-icard:hover { box-shadow: var(--shadow-rest); }
+}
+
+/* Phone navigation: a bottom tab bar within thumb reach (HIG), instead of a scrolling strip. */
+html .ui-tabbar { display: none; }
+@media (max-width: 900px) {
+  html .ui-app > .ui-side { display: none; }
+  html .ui-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  html .ui-tabbar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border-top: 1px solid var(--grey-100);
+  }
+  html .ui-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    justify-content: center;
+    border-radius: 12px;
+    color: var(--grey-500);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+  }
+  html .ui-tabbar a svg { width: 24px; height: 24px; }
+  html .ui-tabbar a[aria-current="page"] { color: var(--charcoal-900); }
+  html .ui-tabbar a[aria-current="page"] svg { stroke-width: 2.25; }
+  html .ui-tabbar .ui-badge { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 20px; height: 20px; line-height: 20px; font-size: 12px; padding: 0 6px; }
+  html .ui-cartbar { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  html .ui-toasts { bottom: calc(88px + env(safe-area-inset-bottom)); width: calc(100% - 24px); }
+  html .ui-toast { width: 100%; justify-content: space-between; }
+  html .ui-top { min-height: 60px; gap: 0; }
+  html .ui-top h1 { font-size: 26px; line-height: 32px; }
+  html .ui-content { gap: 24px; padding-bottom: 32px; }
+  html .ui-pad-l { padding: 24px; }
+  html .ui-display-m { font-size: 28px; line-height: 36px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html .ui-tabbar { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Offline notice (low-bandwidth contexts are common for our users). */
+html .ui-offline {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--charcoal-900);
+  color: var(--white);
+  text-align: center;
+  padding: 8px 16px;
+}
+
+/* Print: applications and reports print cleanly without navigation chrome. */
+@media print {
+  html .ui-side, html .ui-tabbar, html .ui-top .ui-iconbtn, html .ui-toasts, html .ui-cartbar { display: none !important; }
+}
+
+/* Page title bar: title, page actions, then tools. On phones the actions take their own row. */
+html .ui-top { flex-wrap: wrap; gap: 8px 12px; }
+html .ui-top-title { flex: 1 1 auto; min-width: 0; padding: 4px 0; }
+html .ui-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html .ui-top-tools { display: flex; align-items: center; gap: 4px; }
+html .ui-desktop-only { display: contents; }
+@media (max-width: 900px) {
+  html .ui-desktop-only { display: none; }
+  html .ui-top-title { flex-basis: 0; }
+  html .ui-top-actions { order: 3; flex-basis: 100%; }
+  html .ui-top-actions .ui-btn { flex: 1 1 auto; }
+  html .ui-top-tools .ui-iconbtn .ui-avatar { width: 36px; height: 36px; font-size: 14px; }
+}
+/* Long names wrap inside full-width buttons instead of being cut off. */
+html .ui-btn-block { white-space: normal; height: auto; min-height: 48px; padding-top: 8px; padding-bottom: 8px; text-align: center; }
+html .ui-btn-s.ui-btn-block { min-height: 40px; }
+/* Checkboxes: at least 24 px to hit (WCAG 2.5.8), 44 px on touch. */
+html .ui-checkbox { min-height: 24px; min-width: 24px; }
+@media (max-width: 900px) {
+  /* A wrapping column flexbox sizes to its widest child; keep the shell at screen width. */
+  html .ui-app { flex-wrap: nowrap; }
+  html .ui-main { width: 100%; flex: 1 1 auto; }
+  html .au { grid-template-columns: minmax(0, 1fr); }
+  html .au-form { padding: 20px; }
+  html .au-col { padding: 32px 0; }
+}
+/* Screen-reader-only labels inside tables must stay inside the scroll box. */
+html .ui-tablewrap { position: relative; }
+@media (max-width: 900px) {
+  /* Stat tiles two across on phones: less scrolling, numbers still large. */
+  html .ui-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html .ui-stat { padding: 16px; }
+  html .ui-stat-num { font-size: 32px; line-height: 40px; }
+  html .ui-cartbar { flex-wrap: wrap; }
+}
+@media (min-width: 1700px) {
+  /* Very wide screens: centre the content column next to the sidebar. */
+  html .ui-top, html .ui-content { margin-inline: auto; }
+}
+/* Short links beside headings ("See all") stay on one line. */
+html .ui-link { white-space: nowrap; }

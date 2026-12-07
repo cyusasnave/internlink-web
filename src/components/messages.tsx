@@ -131,8 +131,8 @@ export function MessagesView() {
   if (!threads) return <Loading />;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]" style={{ minHeight: 520 }}>
-      <section className={cx("ui-card overflow-hidden", selectedId != null && "hidden lg:block")} aria-label={t("Conversations")}>
+    <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]" style={{ minHeight: 520 }}>
+      <section className={cx("ui-card overflow-hidden", selectedId != null && "hidden xl:block")} aria-label={t("Conversations")}>
         {threads.length === 0 ? (
           <EmptyState icon={MessageSquare} title={t("No messages yet")} text={t("Open an application and send a message to start a conversation.")} />
         ) : (
@@ -163,13 +163,13 @@ export function MessagesView() {
         )}
       </section>
 
-      <section className={cx("ui-card flex flex-col", !selectedId && "hidden lg:flex")} aria-label={t("Conversation")}>
+      <section className={cx("ui-card flex flex-col", !selectedId && "hidden xl:flex")} aria-label={t("Conversation")}>
         {!selectedId || !current ? (
           <EmptyState icon={MessageSquare} title={t("Pick a conversation")} text={t("Messages stay with the application they are about.")} />
         ) : (
           <>
             <header className="flex items-center gap-3 p-4 border-b border-grey-100 flex-wrap">
-              <button type="button" className="ui-iconbtn lg:hidden" aria-label={t("Back to conversations")} onClick={() => select(null)}>
+              <button type="button" className="ui-iconbtn xl:hidden" aria-label={t("Back to conversations")} onClick={() => select(null)}>
                 <ArrowLeft {...ICON} />
               </button>
               <Avatar name={current.counterpartName} />
@@ -214,7 +214,7 @@ export function MessagesView() {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKey}
                 rows={2}
-                style={{ height: 72, resize: "none" }}
+                style={{ height: 72, resize: "none", flex: 1 }}
                 maxLength={4000}
               />
               <Button type="submit" variant="primary" icon={Send} loading={sending} disabled={!draft.trim()}>

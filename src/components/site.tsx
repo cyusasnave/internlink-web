@@ -110,6 +110,7 @@ export function Footer() {
       title: t("School of ICT"),
       links: [
         { href: "/#how", label: t("How it works") },
+        { href: "/about", label: t("How we designed it") },
         { href: "/login", label: t("Internship office sign in") },
       ],
     },
@@ -152,6 +153,7 @@ export function Footer() {
         <div className="lp-bottom">
           <div className="lp-legal">
             <span>© {new Date().getFullYear()} University of Rwanda, School of ICT</span>
+            <Link href="/about">{t("A Human-Centred Design course project")}</Link>
           </div>
         </div>
       </div>

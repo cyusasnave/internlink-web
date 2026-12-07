@@ -6,7 +6,7 @@ import { Star, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
-import { useMeta } from "@/lib/hooks";
+import { useMeta, useUnsavedWarning } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { ApplicationSummary, InternshipDetail, InternshipRequest, WorkMode } from "@/lib/types";
@@ -37,9 +37,9 @@ export function ApplicantsTable({ rows, onChange, showInternship = true }: { row
             </th>
             <th scope="col">{t("Student")}</th>
             {showInternship && <th scope="col">{t("Internship")}</th>}
-            <th scope="col">{t("Department")}</th>
-            <th scope="col">{t("Skills")}</th>
-            <th scope="col">{t("Applied")}</th>
+            <th scope="col" className="hidden xl:table-cell">{t("Department")}</th>
+            <th scope="col" className="hidden 2xl:table-cell">{t("Skills")}</th>
+            <th scope="col" className="hidden md:table-cell">{t("Applied")}</th>
             <th scope="col">{t("Status")}</th>
           </tr>
         </thead>
@@ -67,14 +67,14 @@ export function ApplicantsTable({ rows, onChange, showInternship = true }: { row
                 </Link>
               </td>
               {showInternship && <td>{a.internship.title}</td>}
-              <td>
+              <td className="hidden xl:table-cell">
                 {a.student?.department ? t(a.student.department) : "—"}
                 {a.student?.yearOfStudy ? `, ${t("Year {n}", { n: a.student.yearOfStudy })}` : ""}
               </td>
-              <td className="ui-muted" style={{ maxWidth: 220 }}>
+              <td className="ui-muted hidden 2xl:table-cell" style={{ maxWidth: 220 }}>
                 <span className="line-clamp-1">{a.student?.skills.slice(0, 3).join(", ")}</span>
               </td>
-              <td className="ui-muted whitespace-nowrap">{fmtDate(a.createdAt, locale)}</td>
+              <td className="ui-muted whitespace-nowrap hidden md:table-cell">{fmtDate(a.createdAt, locale)}</td>
               <td>
                 <StatusChip status={a.status} />
               </td>
@@ -133,6 +133,7 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof InternshipRequest>(k: K, v: InternshipRequest[K]) => setF((x) => ({ ...x, [k]: v }));
   const today = new Date().toISOString().slice(0, 10);
+  useUnsavedWarning(!busy && JSON.stringify(f) !== JSON.stringify(initial ?? empty));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

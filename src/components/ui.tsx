@@ -11,6 +11,7 @@ import {
   Circle,
   Clock,
   Eye,
+  EyeOff,
   Info,
   Lightbulb,
   Link2,
@@ -23,7 +24,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
-import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { apiUrl } from "@/lib/api";
 import { daysUntil, fmtDate, fmtRwf, initials } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -129,6 +130,28 @@ export function Field({
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cx("ui-input", className)} {...rest} />;
+});
+
+/** Password field with a Show/Hide control, so people can check what they typed (accessible authentication). */
+export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "type">>(function PasswordInput({ className, ...rest }, ref) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input ref={ref} type={shown ? "text" : "password"} className={cx("ui-input", className)} style={{ paddingRight: 88 }} {...rest} />
+      <button
+        type="button"
+        className="ui-textbtn absolute right-3 top-1/2 -translate-y-1/2"
+        style={{ minHeight: 40, padding: "0 6px" }}
+        aria-pressed={shown}
+        aria-label={shown ? t("Hide password") : t("Show password")}
+        onClick={() => setShown((v) => !v)}
+      >
+        {shown ? <EyeOff {...ICON} /> : <Eye {...ICON} />}
+        <span className="text-sm">{shown ? t("Hide") : t("Show")}</span>
+      </button>
+    </div>
+  );
 });
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function TextArea({ className, ...rest }, ref) {
@@ -326,6 +349,7 @@ export function StatusTracker({ status, events, vertical }: { status: Applicatio
     : { key: "DECISION", label: t("Decision"), date: "", state: "is-upcoming" };
   const all = [...visible, last];
   return (
+    <div className="ui-cq">
     <ol className={cx("ui-tracker", vertical && "ui-tracker-v")} aria-label={t("Application progress")}>
       {all.map((s) => (
         <li key={s.key} className={cx("ui-tstep", s.state)} aria-current={s.state === "is-current" ? "step" : undefined}>
@@ -337,6 +361,7 @@ export function StatusTracker({ status, events, vertical }: { status: Applicatio
         </li>
       ))}
     </ol>
+    </div>
   );
 }
 
@@ -345,8 +370,9 @@ export function Stepper({ steps, current, done }: { steps: string[]; current: nu
   return (
     <ol className="ui-stepper" aria-label={t("Profile steps")}>
       {steps.map((s, i) => (
-        <li key={s} className={cx("ui-sstep", done[i] && i !== current && "is-done", i === current && "is-current")} aria-current={i === current ? "step" : undefined}>
-          <span className="ui-snum">{done[i] && i !== current ? <Check {...ICON} /> : i + 1}</span>
+        <li key={s} className={cx("ui-sstep", done[i] && "is-done", i === current && "is-current")} aria-current={i === current ? "step" : undefined}>
+          <span className="ui-snum">{done[i] ? <Check {...ICON} /> : i + 1}</span>
+          <span className="sr-only">{done[i] ? t("done") : t("to do")}</span>
           <span className="ui-slabel">{s}</span>
         </li>
       ))}

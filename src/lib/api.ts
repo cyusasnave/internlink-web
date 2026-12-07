@@ -1,6 +1,12 @@
 import type { AuthResponse } from "./types";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "");
+/** The browser talks to the API through this app's own /api route (see src/app/api/[...path]/route.ts). */
+const API_BASE = "";
+
+/** Live updates connect straight to the API's WebSocket. */
+export const WS_URL =
+  process.env.NEXT_PUBLIC_WS_URL ||
+  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "").replace(/^http/, "ws") + "/ws";
 const TOKEN_KEY = "internlink.token";
 
 export class ApiError extends Error {
@@ -41,7 +47,7 @@ export function setUnauthorizedHandler(fn: (() => void) | null) {
 
 /** Turns an API path like /api/files/logos/x.png into a full URL. */
 export function apiUrl(path: string) {
-  return path.startsWith("http") ? path : API_URL + path;
+  return path.startsWith("http") ? path : API_BASE + path;
 }
 
 type Body = unknown;

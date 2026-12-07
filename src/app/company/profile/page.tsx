@@ -3,7 +3,7 @@
 import { CheckCircle2, Clock, Upload, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
-import { useApi, useMeta } from "@/lib/hooks";
+import { useApi, useMeta, useUnsavedWarning } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { CompanyProfile } from "@/lib/types";
@@ -22,6 +22,10 @@ export default function CompanyProfilePage() {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const saved = p
+    ? { name: p.name, description: p.description ?? "", website: p.website ?? "", industry: p.industry ?? "", district: p.district ?? "", address: p.address ?? "", phone: p.phone ?? "", registrationNumber: p.registrationNumber ?? "" }
+    : null;
+  useUnsavedWarning(!!f && !!saved && !busy && JSON.stringify(f) !== JSON.stringify(saved));
 
   useEffect(() => {
     if (p && !f)

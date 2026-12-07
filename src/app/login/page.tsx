@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api";
 import { homePath, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { AuthLayout } from "@/components/auth-layout";
-import { Button, ErrorNote, Field, Input } from "@/components/ui";
+import { Button, ErrorNote, Field, Input , PasswordInput} from "@/components/ui";
 
 function LoginForm() {
   const { t } = useI18n();
@@ -48,7 +48,7 @@ function LoginForm() {
         <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
       <Field label={t("Password")} htmlFor="password">
-        <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </Field>
       <Link className="ui-link" href="/forgot-password">
         {t("Forgot your password?")}

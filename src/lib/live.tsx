@@ -2,7 +2,7 @@
 
 import { Client, type IMessage } from "@stomp/stompjs";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { API_URL, api, getToken } from "./api";
+import { WS_URL, api, getToken } from "./api";
 import { useAuth } from "./auth";
 import type { ChatMessage, Notification } from "./types";
 
@@ -62,7 +62,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }
     };
     const client = new Client({
-      brokerURL: API_URL.replace(/^http/, "ws") + "/ws",
+      brokerURL: WS_URL,
       connectHeaders: { Authorization: `Bearer ${token}` },
       reconnectDelay: 5000,
       heartbeatIncoming: 20000,

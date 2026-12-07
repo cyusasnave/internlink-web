@@ -64,3 +64,16 @@ export function useDebounced<T>(value: T, delay = 300) {
   }, [value, delay]);
   return v;
 }
+
+/** Warns before leaving the page with unsaved changes (error prevention). */
+export function useUnsavedWarning(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+}

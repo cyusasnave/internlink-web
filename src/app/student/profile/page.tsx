@@ -191,7 +191,7 @@ function ProfileEditor() {
             ) : null}
           </span>
         </div>
-        {saveError && <ErrorNote message={saveError} />}
+        {saveError && Object.keys(fieldErrors).length === 0 && <ErrorNote message={saveError} />}
 
         {step === 0 && (
           <div className="grid gap-5 md:grid-cols-2">

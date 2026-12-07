@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api";
 import { homePath, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { AuthLayout } from "@/components/auth-layout";
-import { Button, ErrorNote, Field, Input, Seg } from "@/components/ui";
+import { Button, ErrorNote, Field, Input, Seg , PasswordInput} from "@/components/ui";
 
 type Kind = "student" | "company";
 
@@ -93,7 +93,7 @@ function RegisterForm() {
         <Input id="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} />
       </Field>
       <Field label={t("Password")} htmlFor="password" error={errors.password} help={t("At least 8 characters.")}>
-        <Input id="password" type="password" autoComplete="new-password" value={form.password} onChange={set("password")} />
+        <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={set("password")} />
       </Field>
       {kind === "company" && <p className="ui-muted">{t("The School of ICT internship office checks every company before it can post internships.")}</p>}
       <Button type="submit" variant="primary" block loading={busy}>

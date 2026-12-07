@@ -8,7 +8,7 @@ import { useI18n, type Locale } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { Account } from "@/lib/types";
 import { roleLabel } from "./shell";
-import { Button, ErrorNote, Field, Input, Seg, Tip, Toggle } from "./ui";
+import { Button, ErrorNote, Field, Input, Seg, Tip, Toggle , PasswordInput} from "./ui";
 
 export function SettingsView() {
   const { t, locale, setLocale } = useI18n();
@@ -117,10 +117,10 @@ export function SettingsView() {
         <h2 className="ui-heading-m">{t("Password")}</h2>
         {pwError && <ErrorNote message={pwError} />}
         <Field label={t("Current password")} htmlFor="current">
-          <Input id="current" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+          <PasswordInput id="current" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
         </Field>
         <Field label={t("New password")} htmlFor="next" help={t("At least 8 characters.")}>
-          <Input id="next" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+          <PasswordInput id="next" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
         </Field>
         <div>
           <Button type="submit" variant="secondary" icon={CheckCircle2} loading={busy === "password"} disabled={!pw.current || !pw.next}>

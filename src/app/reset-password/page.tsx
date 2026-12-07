@@ -7,7 +7,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { AuthLayout } from "@/components/auth-layout";
-import { Button, ErrorNote, Field, Input, Tip } from "@/components/ui";
+import { Button, ErrorNote, Field, Tip , PasswordInput} from "@/components/ui";
 
 function ResetForm() {
   const { t } = useI18n();
@@ -51,10 +51,10 @@ function ResetForm() {
       {!token && <ErrorNote message={t("This link is missing its code. Open the link from your email again.")} />}
       {error && <ErrorNote message={error} />}
       <Field label={t("New password")} htmlFor="password" help={t("At least 8 characters.")}>
-        <Input id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <Field label={t("Type it again")} htmlFor="confirm">
-        <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
       <Button type="submit" variant="primary" block loading={busy} disabled={!token}>
         {t("Save new password")}

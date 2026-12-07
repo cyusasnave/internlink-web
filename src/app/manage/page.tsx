@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Briefcase, Building2 } from "lucide-react";
+import { BarChart3, Briefcase, Building2, Megaphone, ScrollText } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { fmtNumber } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
@@ -53,6 +53,28 @@ export default function ManageHome() {
         ) : undefined
       }
     >
+      <nav className="ui-mobile-only flex-wrap gap-2" aria-label={t("More sections")}>
+        {!isAdmin && (
+          <>
+            <Button small icon={Briefcase} href="/manage/internships">
+              {t("Internships")}
+            </Button>
+            <Button small icon={BarChart3} href="/manage/reports">
+              {t("Reports")}
+            </Button>
+          </>
+        )}
+        {isAdmin && (
+          <>
+            <Button small icon={Megaphone} href="/manage/announcements">
+              {t("Announcements")}
+            </Button>
+            <Button small icon={ScrollText} href="/manage/audit">
+              {t("Audit log")}
+            </Button>
+          </>
+        )}
+      </nav>
       {error && <ErrorNote message={error.message} />}
       {loading && !s ? (
         <Skeleton height={320} />
