@@ -1,0 +1,97 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap");
+@import "../styles/tokens.css";
+@import "../styles/ds.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--white);
+  color: var(--charcoal-900);
+  font-family: var(--font-sans);
+}
+/* Tailwind's reset makes SVGs block; the design system lays icons out inline. */
+.ui svg {
+  display: inline-block;
+}
+.ui-app {
+  min-height: 100vh;
+}
+.ui-input:disabled {
+  background: var(--grey-50);
+  color: var(--grey-700);
+  cursor: not-allowed;
+}
+select.ui-input {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ui-side-item .ui-badge {
+  margin-left: auto;
+}
+.ui-notes-pop {
+  position: absolute;
+  right: 0;
+  top: 56px;
+  z-index: 40;
+}
+.ui-mobile-only {
+  display: none !important;
+}
+.ui-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ui-bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--grey-100);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ui-bubble.is-mine {
+  align-self: flex-end;
+  background: var(--charcoal-900);
+  color: var(--white);
+}
+.ui-skeleton {
+  background: linear-gradient(90deg, var(--grey-100), var(--grey-50), var(--grey-100));
+  background-size: 200% 100%;
+  animation: ui-shimmer 1.2s infinite;
+  border-radius: var(--radius-card);
+}
+@keyframes ui-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.ui-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 900px) {
+  .ui-mobile-only { display: flex !important; }
+  .ui-nav-actions .ui-btn-primary { display: none; }
+  .ui-nav-in { gap: 8px; }
+  .ui-nav-actions { gap: 0; }
+  .ui-nav-actions .ui-iconbtn { width: 40px; height: 40px; }
+  .ui-logo-word { font-size: 20px; }
+  .ui-notes-pop { position: fixed; left: 12px; right: 12px; top: 72px; }
+  .ui-notes-pop .ui-notes { width: 100%; }
+}
