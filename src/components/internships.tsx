@@ -346,7 +346,7 @@ export function InternshipDetailView({ id, backHref, applicationsBase }: { id: s
           <span>{t("Back to internships")}</span>
         </Link>
         <header className="flex flex-col gap-4">
-          <div className="flex items-center gap-4">
+          <div className="ui-idrow flex items-center gap-4">
             <CompanyLogo company={i.company} size={72} />
             <div className="min-w-0">
               <div className="ui-icard-co" style={{ fontSize: 18 }}>

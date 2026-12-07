@@ -67,7 +67,8 @@ export default function ManageAnnouncements() {
 
   return (
     <Page title={t("Announcements")}>
-      <form onSubmit={create} className="ui-card ui-pad flex flex-col gap-4 max-w-[860px]" noValidate>
+      <div className="ui-split">
+      <form onSubmit={create} className="ui-card ui-pad flex flex-col gap-4 min-w-0" noValidate>
         <h2 className="ui-heading-m">{t("New announcement")}</h2>
         {formError && <ErrorNote message={formError} />}
         <Field label={t("Title")} htmlFor="title" help={t("One short sentence. It shows at the top of the screen.")}>
@@ -90,16 +91,22 @@ export default function ManageAnnouncements() {
           </Button>
         </div>
       </form>
+      <section className="flex flex-col gap-3" aria-labelledby="posted">
+      <h2 id="posted" className="ui-aside-title">
+        {t("Posted ({n})", { n: data?.length ?? 0 })}
+      </h2>
       {error && <ErrorNote message={error.message} />}
       {loading && !data ? (
         <Skeleton height={200} />
       ) : !data || data.length === 0 ? (
-        <EmptyState icon={Megaphone} title={t("No announcements yet")} />
+        <div className="ui-card">
+          <EmptyState icon={Megaphone} title={t("No announcements yet")} />
+        </div>
       ) : (
-        <div className="flex flex-col gap-3 max-w-[860px]">
+        <div className="flex flex-col gap-3">
           {data.map((a) => (
-            <div key={a.id} className="ui-row-card flex-wrap">
-              <div className="min-w-0 flex-1">
+            <div key={a.id} className="ui-row-card flex-wrap" style={{ alignItems: "flex-start", padding: 20 }}>
+              <div className="min-w-0 basis-full">
                 <div className="ui-medium">{a.title}</div>
                 {a.body && <div className="ui-soft">{a.body}</div>}
                 <div className="ui-muted">
@@ -128,6 +135,8 @@ export default function ManageAnnouncements() {
           ))}
         </div>
       )}
+      </section>
+      </div>
     </Page>
   );
 }

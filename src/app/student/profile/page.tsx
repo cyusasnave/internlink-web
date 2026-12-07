@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCircle2, Eye, FileText, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { Check, CheckCircle2, Circle, Eye, FileText, Loader2, MapPin, Plus, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { api, ApiError, openFile } from "@/lib/api";
@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { StudentProfile } from "@/lib/types";
 import { Page } from "@/components/shell";
-import { Button, Chip, cx, ErrorNote, Field, ICON, Input, Select, Skeleton, Stepper, TextArea, TextButton, Tip } from "@/components/ui";
+import { Avatar, Button, Chip, cx, ErrorNote, Field, ICON, Input, Select, Skeleton, StaticChip, Stepper, TextArea, TextButton, Tip } from "@/components/ui";
 
 type Form = {
   fullName: string;
@@ -151,6 +151,18 @@ function ProfileEditor() {
   const toggleSkill = (s: string) => saveSkills(profile.skills.includes(s) ? profile.skills.filter((x) => x !== s) : [...profile.skills, s]);
   const extraSkills = profile.skills.filter((s) => !skills.includes(s));
 
+  const checklist = [
+    { label: t("Phone"), done: !!profile.phone, needed: true, step: 0 },
+    { label: t("Gender"), done: !!profile.gender, needed: false, step: 0 },
+    { label: t("Date of birth"), done: !!profile.dateOfBirth, needed: false, step: 0 },
+    { label: t("District you live in"), done: !!profile.district, needed: false, step: 0 },
+    { label: t("Department"), done: !!profile.department, needed: true, step: 1 },
+    { label: t("Year of study"), done: !!profile.yearOfStudy, needed: true, step: 1 },
+    { label: t("About you"), done: !!profile.bio, needed: false, step: 1 },
+    { label: t("Skills"), done: profile.skills.length > 0, needed: true, step: 2 },
+    { label: t("CV"), done: profile.hasCv, needed: true, step: 3 },
+  ];
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(false);
@@ -158,8 +170,10 @@ function ProfileEditor() {
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-[860px]">
+    <div className="flex flex-col gap-6">
       {welcome && <Tip icon={CheckCircle2}>{t("Your account is ready. Fill in your profile once; it goes with every application.")}</Tip>}
+      <div className="ui-split">
+      <div className="flex flex-col gap-6 min-w-0">
       <div className="ui-card ui-pad flex flex-col gap-6">
         <Stepper steps={steps} current={step} done={done} />
         <div className="flex items-center gap-4">
@@ -347,6 +361,60 @@ function ProfileEditor() {
           )}
         </div>
       </section>
+      </div>
+      <aside className="ui-sticky flex flex-col gap-4">
+        <section className="ui-card ui-pad flex flex-col gap-4" aria-labelledby="preview-title">
+          <h2 id="preview-title" className="ui-aside-title">
+            {t("How companies see you")}
+          </h2>
+          <div className="flex items-center gap-3">
+            <Avatar name={form.fullName || profile.fullName} size={56} />
+            <div className="min-w-0">
+              <div className="ui-heading-s truncate">{form.fullName || profile.fullName}</div>
+              <div className="ui-muted">
+                {profile.department ? t(profile.department) : t("Department not set")}
+                {profile.yearOfStudy ? `, ${t("Year {n}", { n: profile.yearOfStudy })}` : ""}
+              </div>
+            </div>
+          </div>
+          {profile.skills.length > 0 && (
+            <div className="ui-chips">
+              {profile.skills.slice(0, 5).map((k) => (
+                <StaticChip key={k}>{k}</StaticChip>
+              ))}
+              {profile.skills.length > 5 && <StaticChip>+{profile.skills.length - 5}</StaticChip>}
+            </div>
+          )}
+          <div className="ui-meta">
+            {profile.district && (
+              <span>
+                <MapPin {...ICON} />
+                {profile.district}
+              </span>
+            )}
+            <span>
+              <ShieldCheck {...ICON} />
+              {t("Verified UR student")}
+            </span>
+          </div>
+        </section>
+        <section className="ui-card ui-pad flex flex-col gap-3" aria-labelledby="checklist-title">
+          <h2 id="checklist-title" className="ui-aside-title">
+            {profile.readyToApply ? t("Ready to apply") : t("Still to do")}
+          </h2>
+          <p className="ui-muted">{t("Items marked \"needed\" must be done before you send applications.")}</p>
+          <div className="ui-checklist">
+            {checklist.map((c) => (
+              <button key={c.label} type="button" className={c.done ? "is-done" : "is-todo"} onClick={() => setStep(c.step)}>
+                {c.done ? <CheckCircle2 {...ICON} /> : <Circle {...ICON} />}
+                <span className="flex-1">{c.label}</span>
+                {!c.done && c.needed && <span className="ui-red text-sm ui-medium">{t("needed")}</span>}
+              </button>
+            ))}
+          </div>
+        </section>
+      </aside>
+      </div>
     </div>
   );
 }

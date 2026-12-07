@@ -42,28 +42,24 @@ export default function ManageHome() {
       title={t("Dashboard")}
       actions={
         isAdmin ? (
-          <>
+          <span className="ui-desktop-only">
             <Button icon={Briefcase} href="/manage/internships">
               {t("Internships")}
             </Button>
             <Button icon={BarChart3} href="/manage/reports">
               {t("Reports")}
             </Button>
-          </>
+          </span>
         ) : undefined
       }
     >
-      <nav className="ui-mobile-only flex-wrap gap-2" aria-label={t("More sections")}>
-        {!isAdmin && (
-          <>
-            <Button small icon={Briefcase} href="/manage/internships">
-              {t("Internships")}
-            </Button>
-            <Button small icon={BarChart3} href="/manage/reports">
-              {t("Reports")}
-            </Button>
-          </>
-        )}
+      <nav className="ui-mobile-only ui-shortcuts" aria-label={t("More sections")}>
+        <Button small icon={Briefcase} href="/manage/internships">
+          {t("Internships")}
+        </Button>
+        <Button small icon={BarChart3} href="/manage/reports">
+          {t("Reports")}
+        </Button>
         {isAdmin && (
           <>
             <Button small icon={Megaphone} href="/manage/announcements">

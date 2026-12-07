@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Star, Users } from "lucide-react";
+import { Check, Star, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
-import { useMeta, useUnsavedWarning } from "@/lib/hooks";
+import { useApi, useMeta, useUnsavedWarning } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
-import type { ApplicationSummary, InternshipDetail, InternshipRequest, WorkMode } from "@/lib/types";
-import { Avatar, Button, Chip, cx, EmptyState, ErrorNote, Field, ICON, Input, Select, StatusChip, TextArea, Toggle, workModeLabel } from "./ui";
+import type { ApplicationSummary, CompanyProfile, InternshipDetail, InternshipRequest, InternshipSummary, WorkMode } from "@/lib/types";
+import { Avatar, Button, Chip, cx, EmptyState, ErrorNote, Field, ICON, Input, InternshipCard, Select, StatusChip, TextArea, Toggle, workModeLabel } from "./ui";
 
 /** Applicants with shortlist stars; rows open the application. */
 export function ApplicantsTable({ rows, onChange, showInternship = true }: { rows: ApplicationSummary[]; onChange: (a: ApplicationSummary) => void; showInternship?: boolean }) {
@@ -133,6 +133,30 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof InternshipRequest>(k: K, v: InternshipRequest[K]) => setF((x) => ({ ...x, [k]: v }));
   const today = new Date().toISOString().slice(0, 10);
+  const { data: company } = useApi<CompanyProfile>("/api/company/profile");
+  const preview: InternshipSummary | null = company
+    ? {
+        id: id ?? 0,
+        title: f.title.trim() || t("Internship title"),
+        company: { id: company.id, name: company.name, verified: company.verificationStatus === "VERIFIED", verificationStatus: company.verificationStatus, logoUrl: company.logoUrl, district: company.district, industry: company.industry, website: company.website },
+        district: f.district || t("District"),
+        workMode: f.workMode,
+        durationMonths: f.durationMonths,
+        paid: f.paid,
+        stipendRwf: f.paid ? f.stipendRwf : null,
+        slots: f.slots,
+        deadline: f.deadline || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+        status: "OPEN",
+        skills: f.skills,
+        createdAt: new Date().toISOString(),
+        acceptingApplications: true,
+        inList: false,
+        saved: false,
+        applied: false,
+        applicantCount: null,
+        matchScore: null,
+      }
+    : null;
   useUnsavedWarning(!busy && JSON.stringify(f) !== JSON.stringify(initial ?? empty));
 
   const submit = async (e: FormEvent) => {
@@ -163,7 +187,8 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
   };
 
   return (
-    <form onSubmit={submit} className="ui-card ui-pad-l flex flex-col gap-6 max-w-[860px]" noValidate>
+    <div className="ui-split">
+    <form onSubmit={submit} className="ui-card ui-pad-l flex flex-col gap-6 min-w-0" noValidate>
       {error && <ErrorNote message={error} />}
       <Field label={t("Title")} htmlFor="title" error={errors.title} help={t("For example: Software Engineering Intern")}>
         <Input id="title" value={f.title} maxLength={160} onChange={(e) => set("title", e.target.value)} />
@@ -224,5 +249,27 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
         <Button onClick={() => router.back()}>{t("Cancel")}</Button>
       </div>
     </form>
+    <aside className="ui-sticky flex flex-col gap-4" aria-labelledby="preview-title">
+      <h2 id="preview-title" className="ui-aside-title">
+        {t("How students see it")}
+      </h2>
+      {preview && (
+        <div inert aria-label={t("Preview")}>
+          <InternshipCard internship={preview} href="#" />
+        </div>
+      )}
+      <div className="ui-card ui-pad flex flex-col gap-3">
+        <h3 className="ui-heading-s">{t("Tips for more applicants")}</h3>
+        <ul className="ui-checks" style={{ gap: 10 }}>
+          {[t("Use the job title students search for."), t("Put one task per line under What the intern will do."), t("Pick the skills you really need; students see how well they match."), t("Say if it is paid. Paid internships get more applications.")].map((tip) => (
+            <li key={tip} className="ui-check" style={{ fontSize: 16, lineHeight: "24px" }}>
+              <Check {...ICON} />
+              {tip}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { Account } from "@/lib/types";
-import { roleLabel } from "./shell";
+import { HELP_EMAIL, roleLabel } from "./shell";
 import { Button, ErrorNote, Field, Input, Seg, Tip, Toggle , PasswordInput} from "./ui";
 
 export function SettingsView() {
@@ -50,7 +50,8 @@ export function SettingsView() {
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-[720px]">
+    <div className="grid gap-6 xl:grid-cols-2 items-start">
+      <div className="flex flex-col gap-6">
       <section className="ui-card ui-pad flex flex-col gap-4">
         <h2 className="ui-heading-m">{t("Account")}</h2>
         <p className="ui-muted">
@@ -88,6 +89,23 @@ export function SettingsView() {
         </div>
       </section>
 
+      <form onSubmit={changePassword} className="ui-card ui-pad flex flex-col gap-4" noValidate>
+        <h2 className="ui-heading-m">{t("Password")}</h2>
+        {pwError && <ErrorNote message={pwError} />}
+        <Field label={t("Current password")} htmlFor="current">
+          <PasswordInput id="current" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+        </Field>
+        <Field label={t("New password")} htmlFor="next" help={t("At least 8 characters.")}>
+          <PasswordInput id="next" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+        </Field>
+        <div>
+          <Button type="submit" variant="secondary" icon={CheckCircle2} loading={busy === "password"} disabled={!pw.current || !pw.next}>
+            {t("Change password")}
+          </Button>
+        </div>
+      </form>
+      </div>
+      <div className="flex flex-col gap-6">
       <section className="ui-card ui-pad flex flex-col gap-4">
         <h2 className="ui-heading-m">{t("Language")}</h2>
         <p className="ui-muted">{t("The app and your emails use this language.")}</p>
@@ -113,21 +131,14 @@ export function SettingsView() {
         <Toggle on={user.emailNotifications} label={t("Email notifications")} onChange={(v) => patch({ emailNotifications: v }, "email")} />
       </section>
 
-      <form onSubmit={changePassword} className="ui-card ui-pad flex flex-col gap-4" noValidate>
-        <h2 className="ui-heading-m">{t("Password")}</h2>
-        {pwError && <ErrorNote message={pwError} />}
-        <Field label={t("Current password")} htmlFor="current">
-          <PasswordInput id="current" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
-        </Field>
-        <Field label={t("New password")} htmlFor="next" help={t("At least 8 characters.")}>
-          <PasswordInput id="next" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
-        </Field>
-        <div>
-          <Button type="submit" variant="secondary" icon={CheckCircle2} loading={busy === "password"} disabled={!pw.current || !pw.next}>
-            {t("Change password")}
-          </Button>
-        </div>
-      </form>
+      <section className="ui-card ui-pad flex flex-col gap-3">
+        <h2 className="ui-heading-m">{t("Help")}</h2>
+        <p className="ui-soft">{t("Questions about an internship, your account or a company? Write to the School of ICT internship office.")}</p>
+        <a className="ui-link" href={`mailto:${HELP_EMAIL}`}>
+          {HELP_EMAIL}
+        </a>
+      </section>
+      </div>
     </div>
   );
 }

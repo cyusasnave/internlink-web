@@ -41,6 +41,13 @@ export function MessagesView() {
     void loadThreads();
   }, [loadThreads]);
 
+  // Wide screens show both panes: open the latest conversation instead of an empty pane.
+  useEffect(() => {
+    if (!selectedId && threads && threads.length > 0 && window.matchMedia("(min-width: 1024px)").matches) {
+      router.replace(`${pathname}?thread=${threads[0].applicationId}`);
+    }
+  }, [selectedId, threads, router, pathname]);
+
   const loadMessages = useCallback(async () => {
     if (!selectedId) return;
     try {
@@ -131,19 +138,18 @@ export function MessagesView() {
   if (!threads) return <Loading />;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]" style={{ minHeight: 520 }}>
-      <section className={cx("ui-card overflow-hidden", selectedId != null && "hidden xl:block")} aria-label={t("Conversations")}>
+    <div className="ui-inbox grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+      <section className={cx("ui-card ui-inbox-list", selectedId != null && "is-collapsed")} aria-label={t("Conversations")}>
         {threads.length === 0 ? (
           <EmptyState icon={MessageSquare} title={t("No messages yet")} text={t("Open an application and send a message to start a conversation.")} />
         ) : (
-          <ul>
+          <ul className="flex flex-col gap-1 p-2">
             {threads.map((th) => (
               <li key={th.applicationId}>
                 <button
                   type="button"
                   onClick={() => select(th.applicationId)}
-                  className={cx("ui-compact w-full text-left px-5 hover:bg-grey-50", th.applicationId === selectedId && "bg-grey-100")}
-                  style={{ paddingLeft: 20, paddingRight: 20 }}
+                  className={cx("ui-thread", th.applicationId === selectedId && "is-active")}
                   aria-current={th.applicationId === selectedId ? "true" : undefined}
                 >
                   <Avatar name={th.counterpartName} />
@@ -163,13 +169,13 @@ export function MessagesView() {
         )}
       </section>
 
-      <section className={cx("ui-card flex flex-col", !selectedId && "hidden xl:flex")} aria-label={t("Conversation")}>
+      <section className={cx("ui-card ui-inbox-chat flex flex-col", !selectedId && "is-collapsed")} aria-label={t("Conversation")}>
         {!selectedId || !current ? (
           <EmptyState icon={MessageSquare} title={t("Pick a conversation")} text={t("Messages stay with the application they are about.")} />
         ) : (
           <>
-            <header className="flex items-center gap-3 p-4 border-b border-grey-100 flex-wrap">
-              <button type="button" className="ui-iconbtn xl:hidden" aria-label={t("Back to conversations")} onClick={() => select(null)}>
+            <header className="ui-chat-head flex items-center gap-3 px-6 py-4 border-b border-grey-100 flex-wrap">
+              <button type="button" className="ui-iconbtn ui-inbox-back" aria-label={t("Back to conversations")} onClick={() => select(null)}>
                 <ArrowLeft {...ICON} />
               </button>
               <Avatar name={current.counterpartName} />
@@ -177,9 +183,9 @@ export function MessagesView() {
                 <div className="ui-heading-s truncate">{current.counterpartName}</div>
                 <div className="ui-muted truncate">{current.internshipTitle}</div>
               </div>
-              <StatusChip status={current.status} />
+              <span className="ui-chat-status"><StatusChip status={current.status} /></span>
             </header>
-            <div className="flex-1 overflow-y-auto p-4" style={{ maxHeight: 520, minHeight: 320 }}>
+            <div className="ui-chat-body flex-1 overflow-y-auto px-6 py-5">
               {error && <ErrorNote message={error} />}
               {!messages ? (
                 <Loading />
@@ -206,7 +212,8 @@ export function MessagesView() {
                 </div>
               )}
             </div>
-            <form onSubmit={send} className="flex items-end gap-3 p-4 border-t border-grey-100">
+            {!connected && <p className="ui-muted text-sm px-6 pt-3 border-t border-grey-100">{t("Live updates are reconnecting. Messages still send.")}</p>}
+            <form onSubmit={send} className={cx("flex items-end gap-3 px-6 py-4", connected && "border-t border-grey-100")}>
               <TextArea
                 aria-label={t("Write a message")}
                 placeholder={t("Write a message")}
@@ -221,7 +228,6 @@ export function MessagesView() {
                 {t("Send")}
               </Button>
             </form>
-            {!connected && <p className="ui-muted text-sm px-4 pb-3">{t("Live updates are reconnecting. Messages still send.")}</p>}
           </>
         )}
       </section>

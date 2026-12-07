@@ -616,5 +616,22 @@ export const fr: Record<string, string> = {
   "to do": "à faire",
   "Find": "Trouver",
   "News": "Annonces",
-  "Account menu": "Menu du compte"
+  "Account menu": "Menu du compte",
+  "How students see you": "Ce que voient les étudiants",
+  "Add a short description so students know who you are.": "Ajoutez une courte description pour que les étudiants sachent qui vous êtes.",
+  "Posted ({n})": "Publiées ({n})",
+  "How companies see you": "Ce que voient les entreprises",
+  "Ready to apply": "Prêt à postuler",
+  "Still to do": "Reste à faire",
+  "Items marked \"needed\" must be done before you send applications.": "Les éléments marqués « requis » doivent être remplis avant d'envoyer des candidatures.",
+  "needed": "requis",
+  "Internship title": "Titre du stage",
+  "How students see it": "Ce que voient les étudiants",
+  "Preview": "Aperçu",
+  "Tips for more applicants": "Conseils pour plus de candidats",
+  "Use the job title students search for.": "Utilisez l'intitulé que les étudiants recherchent.",
+  "Put one task per line under What the intern will do.": "Une tâche par ligne dans Ce que fera le stagiaire.",
+  "Pick the skills you really need; students see how well they match.": "Choisissez les compétences vraiment nécessaires ; les étudiants voient à quel point ils correspondent.",
+  "Say if it is paid. Paid internships get more applications.": "Indiquez s'il est rémunéré. Les stages rémunérés reçoivent plus de candidatures.",
+  "Questions about an internship, your account or a company? Write to the School of ICT internship office.": "Une question sur un stage, votre compte ou une entreprise ? Écrivez au bureau des stages de l'École des TIC."
 };

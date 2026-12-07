@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, Upload, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Globe, Mail, MapPin, Phone, ShieldCheck, Upload, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useApi, useMeta, useUnsavedWarning } from "@/lib/hooks";
@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { CompanyProfile } from "@/lib/types";
 import { Page } from "@/components/shell";
-import { Button, CompanyLogo, ErrorNote, Field, Input, Select, Skeleton, TextArea, Tip } from "@/components/ui";
+import { Button, CompanyLogo, ErrorNote, Field, ICON, Input, Select, Skeleton, TextArea, Tip } from "@/components/ui";
 
 type Form = { name: string; description: string; website: string; industry: string; district: string; address: string; phone: string; registrationNumber: string };
 
@@ -80,15 +80,9 @@ export default function CompanyProfilePage() {
       {loading || !p || !f ? (
         <Skeleton height={420} />
       ) : (
-        <div className="flex flex-col gap-6 max-w-[860px]">
-          {p.verificationStatus === "VERIFIED" && <Tip icon={CheckCircle2}>{t("Verified by the School of ICT internship office.")}</Tip>}
-          {p.verificationStatus === "PENDING" && <Tip info icon={Clock}>{t("Waiting for verification by the internship office. A full profile helps them decide faster.")}</Tip>}
-          {p.verificationStatus === "REJECTED" && (
-            <Tip info icon={XCircle}>
-              {t("Not verified.")} {p.verificationNote}
-            </Tip>
-          )}
-          <section className="ui-card ui-pad flex items-center gap-4 flex-wrap">
+        <div className="ui-split">
+        <div className="flex flex-col gap-6 min-w-0">
+          <section className="ui-card ui-pad ui-idrow flex items-center gap-4 flex-wrap">
             <CompanyLogo company={p} size={72} />
             <div className="flex-1 min-w-0">
               <div className="ui-heading-s">{t("Logo")}</div>
@@ -135,6 +129,56 @@ export default function CompanyProfilePage() {
               </Button>
             </div>
           </form>
+        </div>
+        <aside className="ui-sticky flex flex-col gap-4">
+          {p.verificationStatus === "VERIFIED" && <Tip icon={CheckCircle2}>{t("Verified by the School of ICT internship office.")}</Tip>}
+          {p.verificationStatus === "PENDING" && <Tip info icon={Clock}>{t("Waiting for verification by the internship office. A full profile helps them decide faster.")}</Tip>}
+          {p.verificationStatus === "REJECTED" && (
+            <Tip info icon={XCircle}>
+              {t("Not verified.")} {p.verificationNote}
+            </Tip>
+          )}
+          <section className="ui-card ui-pad flex flex-col gap-4" aria-labelledby="co-preview">
+            <h2 id="co-preview" className="ui-aside-title">
+              {t("How students see you")}
+            </h2>
+            <div className="flex items-center gap-3">
+              <CompanyLogo company={{ id: p.id, name: f.name || p.name, logoUrl: p.logoUrl }} />
+              <div className="min-w-0">
+                <div className="ui-icard-co" style={{ color: "var(--charcoal-900)" }}>
+                  <span className="ui-heading-s">{f.name || p.name}</span>
+                  {p.verificationStatus === "VERIFIED" && <ShieldCheck {...ICON} />}
+                </div>
+                <div className="ui-muted">{f.industry ? t(f.industry) : t("Industry not set")}</div>
+              </div>
+            </div>
+            {f.description ? <p className="ui-soft line-clamp-4 whitespace-pre-line">{f.description}</p> : <p className="ui-muted">{t("Add a short description so students know who you are.")}</p>}
+            <div className="ui-meta flex-col" style={{ gap: 8 }}>
+              {f.district && (
+                <span>
+                  <MapPin {...ICON} />
+                  {[f.address, f.district].filter(Boolean).join(", ")}
+                </span>
+              )}
+              {f.website && (
+                <span>
+                  <Globe {...ICON} />
+                  {f.website.replace(/^https?:\/\//, "")}
+                </span>
+              )}
+              {f.phone && (
+                <span>
+                  <Phone {...ICON} />
+                  {f.phone}
+                </span>
+              )}
+              <span>
+                <Mail {...ICON} />
+                {p.contactEmail}
+              </span>
+            </div>
+          </section>
+        </aside>
         </div>
       )}
     </Page>

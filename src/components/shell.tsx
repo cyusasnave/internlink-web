@@ -130,6 +130,7 @@ function tabsFor(role: Role): NavItem[] {
 }
 
 const SHORT_LABEL: Record<string, string> = {
+  Dashboard: "Home",
   "Find internships": "Find",
   "My applications": "Applications",
   "Company profile": "Profile",

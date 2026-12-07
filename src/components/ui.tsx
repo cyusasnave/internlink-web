@@ -368,6 +368,7 @@ export function StatusTracker({ status, events, vertical }: { status: Applicatio
 export function Stepper({ steps, current, done }: { steps: string[]; current: number; done: boolean[] }) {
   const { t } = useI18n();
   return (
+    <div className="ui-cq">
     <ol className="ui-stepper" aria-label={t("Profile steps")}>
       {steps.map((s, i) => (
         <li key={s} className={cx("ui-sstep", done[i] && "is-done", i === current && "is-current")} aria-current={i === current ? "step" : undefined}>
@@ -377,6 +378,7 @@ export function Stepper({ steps, current, done }: { steps: string[]; current: nu
         </li>
       ))}
     </ol>
+    </div>
   );
 }
 

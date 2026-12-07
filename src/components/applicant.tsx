@@ -13,7 +13,7 @@ export function ApplicantProfile({ s, cvPath }: { s: StudentProfile; cvPath: str
   const toast = useToast();
   return (
     <section className="ui-card ui-pad flex flex-col gap-5">
-      <div className="flex items-center gap-4 flex-wrap">
+      <div className="ui-idrow flex items-center gap-4 flex-wrap">
         <Avatar name={s.fullName} size={72} />
         <div className="min-w-0 flex-1">
           <h2 className="ui-heading-m">{s.fullName}</h2>

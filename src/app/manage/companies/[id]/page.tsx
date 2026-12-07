@@ -63,7 +63,7 @@ export default function ManageCompany() {
         <div className="ui-split">
           <div className="flex flex-col gap-6">
             <section className="ui-card ui-pad flex flex-col gap-4">
-              <div className="flex items-center gap-4 flex-wrap">
+              <div className="ui-idrow flex items-center gap-4 flex-wrap">
                 <CompanyLogo company={p} size={72} />
                 <div className="flex-1 min-w-0">
                   <h2 className="ui-heading-m">{p.name}</h2>
@@ -77,7 +77,9 @@ export default function ManageCompany() {
               <div className="ui-meta flex-col" style={{ gap: 10 }}>
                 <span>
                   <Mail {...ICON} />
-                  {p.contactName} · <a className="ui-link" href={`mailto:${p.contactEmail}`}>{p.contactEmail}</a>
+                  <span className="ui-meta-text">
+                    {p.contactName} · <a className="ui-link" href={`mailto:${p.contactEmail}`}>{p.contactEmail}</a>
+                  </span>
                 </span>
                 {p.phone && (
                   <span>
