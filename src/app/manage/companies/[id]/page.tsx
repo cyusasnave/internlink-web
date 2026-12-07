@@ -160,7 +160,7 @@ export default function ManageCompany() {
               </>
             ) : (
               <div className="flex flex-col gap-3">
-                <Field label={t("Tell the company why")} htmlFor="note" help={t("They see this and can fix it.")}>
+                <Field required label={t("Tell the company why")} htmlFor="note" help={t("They see this and can fix it.")}>
                   <TextArea id="note" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
                 </Field>
                 <div className="flex gap-2 flex-wrap">

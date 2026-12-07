@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { useTheme, type ThemePref } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import type { Account } from "@/lib/types";
 import { HELP_EMAIL, roleLabel } from "./shell";
@@ -12,6 +13,7 @@ import { Button, ErrorNote, Field, Input, Seg, Tip, Toggle , PasswordInput} from
 
 export function SettingsView() {
   const { t, locale, setLocale } = useI18n();
+  const theme = useTheme();
   const { user, setUser } = useAuth();
   const toast = useToast();
   const [name, setName] = useState(user?.fullName ?? "");
@@ -79,7 +81,7 @@ export function SettingsView() {
             {t("Confirm your email so you get news about your applications.")}
           </Tip>
         )}
-        <Field label={t("Full name")} htmlFor="name">
+        <Field required label={t("Full name")} htmlFor="name">
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <div>
@@ -92,10 +94,10 @@ export function SettingsView() {
       <form onSubmit={changePassword} className="ui-card ui-pad flex flex-col gap-4" noValidate>
         <h2 className="ui-heading-m">{t("Password")}</h2>
         {pwError && <ErrorNote message={pwError} />}
-        <Field label={t("Current password")} htmlFor="current">
+        <Field required label={t("Current password")} htmlFor="current">
           <PasswordInput id="current" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
         </Field>
-        <Field label={t("New password")} htmlFor="next" help={t("At least 8 characters.")}>
+        <Field required label={t("New password")} htmlFor="next" help={t("At least 8 characters.")}>
           <PasswordInput id="next" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
         </Field>
         <div>
@@ -119,6 +121,21 @@ export function SettingsView() {
           options={[
             { value: "en", label: "English" },
             { value: "fr", label: "Français" },
+          ]}
+        />
+      </section>
+
+      <section className="ui-card ui-pad flex flex-col gap-4">
+        <h2 className="ui-heading-m">{t("Appearance")}</h2>
+        <p className="ui-muted">{t("Dark mode uses a black background with soft white text. It is easier on the eyes at night.")}</p>
+        <Seg<ThemePref>
+          label={t("Appearance")}
+          value={theme.pref}
+          onChange={theme.setPref}
+          options={[
+            { value: "light", label: t("Light") },
+            { value: "dark", label: t("Dark") },
+            { value: "system", label: t("Match device") },
           ]}
         />
       </section>

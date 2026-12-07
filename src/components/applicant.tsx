@@ -1,7 +1,7 @@
 "use client";
 
-import { Eye, FileText, Github, Linkedin, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { openFile } from "@/lib/api";
+import { Eye, FileText, Github, Linkedin, Mail, MapPin, Phone, ShieldCheck, Download } from "lucide-react";
+import { canPreview, openFile } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { StudentProfile } from "@/lib/types";
@@ -79,8 +79,8 @@ export function ApplicantProfile({ s, cvPath }: { s: StudentProfile; cvPath: str
         <div className="ui-file flex-wrap">
           <FileText {...ICON} />
           <div className="min-w-0 flex-1 ui-medium truncate">{s.cvName}</div>
-          <TextButton icon={Eye} onClick={() => openFile(cvPath, s.cvName ?? "CV.pdf").catch((e) => toast.show(e.message))}>
-            {t("Open CV")}
+          <TextButton icon={canPreview(s.cvName ?? "") ? Eye : Download} onClick={() => openFile(cvPath, s.cvName ?? "CV.pdf").catch((e) => toast.show(e.message))}>
+            {canPreview(s.cvName ?? "") ? t("Open CV") : t("Download CV")}
           </TextButton>
         </div>
       ) : (

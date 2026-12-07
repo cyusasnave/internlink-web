@@ -77,22 +77,22 @@ function RegisterForm() {
       />
       {error && <ErrorNote message={error} />}
       {kind === "company" && (
-        <Field label={t("Company name")} htmlFor="companyName" error={errors.companyName}>
+        <Field required label={t("Company name")} htmlFor="companyName" error={errors.companyName}>
           <Input id="companyName" autoComplete="organization" value={form.companyName} onChange={set("companyName")} />
         </Field>
       )}
-      <Field label={kind === "student" ? t("Full name") : t("Your name")} htmlFor="fullName" error={errors.fullName}>
+      <Field required label={kind === "student" ? t("Full name") : t("Your name")} htmlFor="fullName" error={errors.fullName}>
         <Input id="fullName" autoComplete="name" value={form.fullName} onChange={set("fullName")} />
       </Field>
       {kind === "student" && (
-        <Field label={t("Student number")} htmlFor="studentNumber" error={errors.studentNumber} help={t("9 digits, as on your student card.")}>
+        <Field required label={t("Student number")} htmlFor="studentNumber" error={errors.studentNumber} help={t("9 digits, as on your student card.")}>
           <Input id="studentNumber" inputMode="numeric" maxLength={9} value={form.studentNumber} onChange={set("studentNumber")} />
         </Field>
       )}
-      <Field label={t("Email")} htmlFor="email" error={errors.email}>
+      <Field required label={t("Email")} htmlFor="email" error={errors.email}>
         <Input id="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} />
       </Field>
-      <Field label={t("Password")} htmlFor="password" error={errors.password} help={t("At least 8 characters.")}>
+      <Field required label={t("Password")} htmlFor="password" error={errors.password} help={t("At least 8 characters.")}>
         <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={set("password")} />
       </Field>
       {kind === "company" && <p className="ui-muted">{t("The School of ICT internship office checks every company before it can post internships.")}</p>}

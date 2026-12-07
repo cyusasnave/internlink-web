@@ -24,7 +24,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
-import { forwardRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useEffect, useRef, useState, type KeyboardEvent, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { apiUrl } from "@/lib/api";
 import { daysUntil, fmtDate, fmtRwf, initials } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -95,11 +95,38 @@ export function TextButton({ danger, icon: Icon, children, className, ...rest }:
 
 // ---------- forms ----------
 
+/** Red asterisk for required fields. Screen readers hear "required" instead of "star". */
+export function RequiredMark() {
+  const { t } = useI18n();
+  return (
+    <>
+      <span className="ui-req" aria-hidden="true">
+        *
+      </span>
+      <span className="sr-only">{t("required")}</span>
+    </>
+  );
+}
+
+/** One line that explains the asterisk; put it at the top of forms that mix required and other fields. */
+export function RequiredNote() {
+  const { t } = useI18n();
+  return (
+    <p className="ui-muted text-sm">
+      <span className="ui-req" aria-hidden="true">
+        *
+      </span>{" "}
+      {t("Required")}
+    </p>
+  );
+}
+
 export function Field({
   label,
   htmlFor,
   help,
   error,
+  required,
   children,
   className,
 }: {
@@ -107,6 +134,7 @@ export function Field({
   htmlFor?: string;
   help?: ReactNode;
   error?: string | null;
+  required?: boolean;
   children: ReactNode;
   className?: string;
 }) {
@@ -115,6 +143,7 @@ export function Field({
       {label && (
         <label className="ui-label" htmlFor={htmlFor}>
           {label}
+          {required && <RequiredMark />}
         </label>
       )}
       {children}
@@ -196,12 +225,47 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
   );
 }
 
-export function Seg<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string; count?: number }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  // Keep the selected segment in view when the control scrolls sideways on a phone.
+  useEffect(() => {
+    const on = box.current?.querySelector<HTMLElement>("[aria-selected='true']");
+    const el = box.current;
+    if (on && el && el.scrollWidth > el.clientWidth) el.scrollTo({ left: on.offsetLeft - 16, behavior: "smooth" });
+  }, [value]);
+  // Arrow keys move between segments, like other tab controls.
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const i = options.findIndex((o) => o.value === value);
+    const n = e.key === "Home" ? 0 : e.key === "End" ? options.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + options.length) % options.length;
+    onChange(options[n].value);
+    requestAnimationFrame(() => box.current?.querySelectorAll<HTMLElement>("[role='tab']")[n]?.focus());
+  };
   return (
-    <div className="ui-seg" role="tablist" aria-label={label}>
+    <div ref={box} className="ui-seg" role="tablist" aria-label={label} onKeyDown={onKey}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={o.value === value} className={cx(o.value === value && "is-on")} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          role="tab"
+          aria-selected={o.value === value}
+          tabIndex={o.value === value ? 0 : -1}
+          className={cx(o.value === value && "is-on")}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
+          {o.count != null && <span className="ui-seg-count">{o.count}</span>}
         </button>
       ))}
     </div>

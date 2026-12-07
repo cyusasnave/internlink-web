@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { Announcement, Audience } from "@/lib/types";
 import { Page } from "@/components/shell";
-import { Button, EmptyState, ErrorNote, Field, Input, Select, Skeleton, TextArea, TextButton, Toggle } from "@/components/ui";
+import { Button, EmptyState, ErrorNote, Field, Input, RequiredNote, Select, Skeleton, TextArea, TextButton, Toggle } from "@/components/ui";
 
 const audienceLabel = (a: Audience) => (a === "ALL" ? "Everyone" : a === "STUDENTS" ? "Students" : "Companies");
 
@@ -70,18 +70,19 @@ export default function ManageAnnouncements() {
       <div className="ui-split">
       <form onSubmit={create} className="ui-card ui-pad flex flex-col gap-4 min-w-0" noValidate>
         <h2 className="ui-heading-m">{t("New announcement")}</h2>
+        <RequiredNote />
         {formError && <ErrorNote message={formError} />}
-        <Field label={t("Title")} htmlFor="title" help={t("One short sentence. It shows at the top of the screen.")}>
+        <Field required label={t("Title")} htmlFor="title" help={t("One short sentence. It shows at the top of the screen.")}>
           <Input id="title" maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         </Field>
-        <Field label={t("Details (optional)")} htmlFor="body">
+        <Field label={t("Details")} htmlFor="body">
           <TextArea id="body" maxLength={4000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={t("Who sees it")} htmlFor="aud">
+          <Field required label={t("Who sees it")} htmlFor="aud">
             <Select id="aud" value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value as Audience })} options={(["ALL", "STUDENTS", "COMPANIES"] as const).map((a) => ({ value: a, label: t(audienceLabel(a)) }))} />
           </Field>
-          <Field label={t("Show until (optional)")} htmlFor="exp">
+          <Field label={t("Show until")} htmlFor="exp">
             <Input id="exp" type="date" min={new Date().toISOString().slice(0, 10)} value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} />
           </Field>
         </div>

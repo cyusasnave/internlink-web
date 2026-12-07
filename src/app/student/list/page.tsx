@@ -191,7 +191,7 @@ export default function MyList() {
               </div>
             ))}
           </div>
-          <Field label={t("A short note to every company (optional)")} htmlFor="note" help={t("{n} of 2000 characters", { n: note.length })}>
+          <Field label={t("A short note to every company")} htmlFor="note" help={t("{n} of 2000 characters", { n: note.length })}>
             <TextArea id="note" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder={t("For example: I am available from January and can work on site.")} />
           </Field>
           <div className="ui-cartbar">

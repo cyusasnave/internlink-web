@@ -17,11 +17,13 @@ import {
   ListChecks,
   LogOut,
   Megaphone,
+  Moon,
   MessageSquare,
   ScrollText,
   Search,
   Send,
   Settings,
+  Sun,
   Undo2,
   User,
   Users,
@@ -37,6 +39,7 @@ import { homePath, useAuth } from "@/lib/auth";
 import { fmtDateTime, fmtRelative } from "@/lib/format";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
+import { useTheme } from "@/lib/theme";
 import type { ApplicationStatus, Notification, Role } from "@/lib/types";
 import { Avatar, cx, ICON, Loading, Logo, statusLabel } from "./ui";
 
@@ -179,10 +182,17 @@ export function roleLabel(role: Role) {
 export function AppShell({ roles, children }: { roles: Role[]; children: ReactNode }) {
   const { user, loading, logout } = useAuth();
   const { t } = useI18n();
-  const { unreadMessages } = useLive();
+  const { unreadMessages, unreadNotifications } = useLive();
   const router = useRouter();
   const pathname = usePathname();
   const count = useListCount();
+
+  // "(3) UR InternLink" in the browser tab, so new messages show from another tab.
+  useEffect(() => {
+    const unread = unreadMessages + unreadNotifications;
+    const base = document.title.replace(/^\(\d+\)\s/, "");
+    document.title = unread > 0 ? `(${unread}) ${base}` : base;
+  }, [unreadMessages, unreadNotifications, pathname]);
 
   const allowed = !!user && roles.includes(user.role);
 
@@ -295,6 +305,7 @@ export function Page({ title, actions, children, back }: { title: string; action
         <div className="ui-top-tools">
           <span className="ui-desktop-only">
             <AudioGuide />
+            <ThemeToggle />
             <LanguageSwitch />
           </span>
           <NotificationsBell />
@@ -313,6 +324,7 @@ function AccountMenu() {
   const { user, logout, setUser } = useAuth();
   const { t, locale, setLocale } = useI18n();
   const audio = useAudioGuide();
+  const theme = useTheme();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -371,6 +383,16 @@ function AccountMenu() {
               }}
             >
               <Globe {...ICON} /> {next === "fr" ? "Français" : "English"}
+            </button>
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={theme.mode === "dark"}
+              className={item}
+              style={{ minHeight: 44 }}
+              onClick={() => theme.setPref(theme.mode === "dark" ? "light" : "dark")}
+            >
+              {theme.mode === "dark" ? <Sun {...ICON} /> : <Moon {...ICON} />} {theme.mode === "dark" ? t("Light mode") : t("Dark mode")}
             </button>
             {audio.supported && (
               <button type="button" role="menuitem" className={item} style={{ minHeight: 44 }} onClick={() => { audio.toggle(); setOpen(false); }}>
@@ -451,6 +473,24 @@ export function AudioGuide({ onDark }: { onDark?: boolean }) {
 }
 
 // ---------- language ----------
+
+/** Light or dark, one tap. Settings also offers "Match device". */
+export function ThemeToggle() {
+  const { t } = useI18n();
+  const { mode, setPref } = useTheme();
+  const dark = mode === "dark";
+  return (
+    <button
+      type="button"
+      className="ui-iconbtn"
+      aria-label={dark ? t("Use light mode") : t("Use dark mode")}
+      title={dark ? t("Use light mode") : t("Use dark mode")}
+      onClick={() => setPref(dark ? "light" : "dark")}
+    >
+      {dark ? <Sun {...ICON} /> : <Moon {...ICON} />}
+    </button>
+  );
+}
 
 export function LanguageSwitch() {
   const { locale, setLocale, t } = useI18n();

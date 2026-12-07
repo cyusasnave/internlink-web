@@ -50,10 +50,10 @@ function ResetForm() {
       <h1 className="ui-display-m">{t("Choose a new password")}</h1>
       {!token && <ErrorNote message={t("This link is missing its code. Open the link from your email again.")} />}
       {error && <ErrorNote message={error} />}
-      <Field label={t("New password")} htmlFor="password" help={t("At least 8 characters.")}>
+      <Field required label={t("New password")} htmlFor="password" help={t("At least 8 characters.")}>
         <PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Field label={t("Type it again")} htmlFor="confirm">
+      <Field required label={t("Type it again")} htmlFor="confirm">
         <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
       <Button type="submit" variant="primary" block loading={busy} disabled={!token}>

@@ -13,14 +13,16 @@ import { Button, CompanyLogo, EmptyState, ErrorNote, Seg, Skeleton, StatusChip }
 type Filter = "all" | "active" | "INTERVIEW" | "ACCEPTED" | "closed";
 const ACTIVE: ApplicationStatus[] = ["SUBMITTED", "UNDER_REVIEW", "INTERVIEW"];
 
+function matches(status: ApplicationStatus, f: Filter) {
+  return f === "all" ? true : f === "active" ? ACTIVE.includes(status) : f === "closed" ? status === "DECLINED" || status === "WITHDRAWN" : status === f;
+}
+
 export default function StudentApplications() {
   const { t, locale } = useI18n();
   const { data, loading, error } = useApi<ApplicationSummary[]>("/api/student/applications");
   const [filter, setFilter] = useState<Filter>("all");
 
-  const shown = (data ?? []).filter((a) =>
-    filter === "all" ? true : filter === "active" ? ACTIVE.includes(a.status) : filter === "closed" ? a.status === "DECLINED" || a.status === "WITHDRAWN" : a.status === filter,
-  );
+  const shown = (data ?? []).filter((a) => matches(a.status, filter));
 
   return (
     <Page title={t("My applications")}>
@@ -28,13 +30,15 @@ export default function StudentApplications() {
         label={t("Show")}
         value={filter}
         onChange={setFilter}
-        options={[
-          { value: "all", label: t("All") },
-          { value: "active", label: t("In progress") },
-          { value: "INTERVIEW", label: t("Interview") },
-          { value: "ACCEPTED", label: t("Accepted") },
-          { value: "closed", label: t("Closed") },
-        ]}
+        options={(
+          [
+            { value: "all", label: t("All") },
+            { value: "active", label: t("In progress") },
+            { value: "INTERVIEW", label: t("Interview") },
+            { value: "ACCEPTED", label: t("Accepted") },
+            { value: "closed", label: t("Closed") },
+          ] as { value: Filter; label: string }[]
+        ).map((o) => ({ ...o, count: data ? data.filter((a) => matches(a.status, o.value)).length : undefined }))}
       />
       {error && <ErrorNote message={error.message} />}
       {loading && !data ? (

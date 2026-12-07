@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, Briefcase, Building2, Calendar, Check, CheckCircle2, Globe, MapPin, Plus, Search, ShieldCheck, Users } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Bookmark, Briefcase, Building2, Calendar, Check, CheckCircle2, ChevronDown, Globe, MapPin, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtDate, fmtRwf } from "@/lib/format";
@@ -14,8 +14,8 @@ import type { InternshipDetail, InternshipSummary, Page } from "@/lib/types";
 import { setListCount } from "./shell";
 import {
   Button,
-  Chip,
   CompanyLogo,
+  cx,
   DeadlineText,
   EmptyState,
   ErrorNote,
@@ -23,7 +23,6 @@ import {
   InternshipCard,
   InternshipMeta,
   Seg,
-  Select,
   Skeleton,
   StaticChip,
   workModeLabel,
@@ -109,6 +108,145 @@ export function useStudentActions(update: (id: number, patch: Partial<Internship
 
 const DURATIONS = [3, 6, 12];
 
+/** A filter button that opens a small menu (a bottom sheet on phones). Filled when a value is set. */
+function FilterPill({
+  label,
+  value,
+  display,
+  wide,
+  align,
+  quiet,
+  children,
+}: {
+  label: string;
+  value: string | null;
+  display?: string;
+  wide?: boolean;
+  align?: "end";
+  quiet?: boolean;
+  children: (close: () => void) => ReactNode;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const close = useCallback(() => {
+    setOpen(false);
+    btn.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    const first = box.current?.querySelector<HTMLElement>(".ui-pop input, .ui-pop [aria-checked='true'], .ui-pop button");
+    first?.focus();
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+
+  return (
+    <div className="ui-fpill-wrap" ref={box}>
+      <button
+        ref={btn}
+        type="button"
+        className={cx("ui-fpill", value && "is-active", quiet && "is-quiet")}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={value ? `${label}: ${value}` : quiet ? `${label}: ${display}` : label}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {quiet && <span className="ui-muted">{label}:</span>}
+        <span>{value ?? display ?? label}</span>
+        <ChevronDown {...ICON} className={cx("ui-fpill-chev", open && "is-open")} />
+      </button>
+      {open && (
+        <>
+          <div className="ui-pop-backdrop" aria-hidden onClick={() => setOpen(false)} />
+          <div id={id} className={cx("ui-pop", wide && "is-wide", align === "end" && "is-end")} role="dialog" aria-label={label}>
+            <div className="ui-pop-head">
+              <span className="ui-heading-s">{label}</span>
+              <button type="button" className="ui-iconbtn" aria-label={t("Close")} onClick={close}>
+                <X {...ICON} />
+              </button>
+            </div>
+            {children(close)}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function OptionList({
+  label,
+  value,
+  anyLabel,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: string;
+  anyLabel?: string;
+  options: { value: string; label: string }[];
+  onPick: (v: string) => void;
+}) {
+  const all = anyLabel ? [{ value: "", label: anyLabel }, ...options] : options;
+  return (
+    <div className="ui-optlist" role="radiogroup" aria-label={label}>
+      {all.map((o) => (
+        <button key={o.value || "any"} type="button" role="radio" aria-checked={value === o.value} className="ui-opt" onClick={() => onPick(o.value)}>
+          <span>{o.label}</span>
+          {value === o.value && <Check {...ICON} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SkillPicker({ options, value, onChange, onDone }: { options: string[]; value: string[]; onChange: (v: string[]) => void; onDone: () => void }) {
+  const { t } = useI18n();
+  const [find, setFind] = useState("");
+  const shown = options.filter((s) => s.toLowerCase().includes(find.trim().toLowerCase()));
+  const toggle = (s: string) => onChange(value.includes(s) ? value.filter((x) => x !== s) : [...value, s]);
+  return (
+    <div className="flex flex-col gap-3 min-h-0">
+      <label className="ui-search ui-search-s">
+        <Search {...ICON} />
+        <input type="search" aria-label={t("Search skills")} placeholder={t("Search skills")} value={find} onChange={(e) => setFind(e.target.value)} />
+      </label>
+      <div className="ui-skillgrid" role="group" aria-label={t("Skills")}>
+        {shown.length === 0 && <p className="ui-muted px-2 py-3">{t("No skills match.")}</p>}
+        {shown.map((s) => (
+          <button key={s} type="button" role="checkbox" aria-checked={value.includes(s)} className="ui-opt ui-opt-check" onClick={() => toggle(s)}>
+            <span className={cx("ui-box", value.includes(s) && "is-on")} aria-hidden>
+              <Check {...ICON} />
+            </span>
+            <span>{s}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ui-pop-foot">
+        <button type="button" className="ui-textbtn" disabled={!value.length} onClick={() => onChange([])}>
+          <span>{t("Clear")}</span>
+        </button>
+        <Button small variant="primary" onClick={onDone}>
+          {value.length ? t("Show results") : t("Done")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** Search and filter ICT internships. Used on the public page and in the student portal. */
 export function InternshipBrowser({ base, showSavedTab }: { base: string; showSavedTab?: boolean }) {
   const { t } = useI18n();
@@ -128,8 +266,21 @@ export function InternshipBrowser({ base, showSavedTab }: { base: string; showSa
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showAllSkills, setShowAllSkills] = useState(false);
   const query = useDebounced(q, 350);
+  const searchBox = useRef<HTMLInputElement>(null);
+
+  // Press "/" anywhere on the page to jump to search, as on many sites.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (el.closest("input, textarea, select, [contenteditable='true']")) return;
+      e.preventDefault();
+      searchBox.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const filters = useMemo(
     () => ({ q: query, district, paid, maxMonths, workMode, skills, sort }),
@@ -166,7 +317,6 @@ export function InternshipBrowser({ base, showSavedTab }: { base: string; showSa
   const { toggleList, toggleSave, busy, isStudent } = useStudentActions(update);
 
   const skillOptions = meta?.skills ?? [];
-  const shownSkills = showAllSkills ? skillOptions : skillOptions.slice(0, 12);
   const anyFilter = q || district || paid || maxMonths || workMode || skills.length;
 
   return (
@@ -183,84 +333,129 @@ export function InternshipBrowser({ base, showSavedTab }: { base: string; showSa
         />
       )}
       {tab === "all" && (
-        <div className="ui-card ui-pad flex flex-col gap-4">
-          <div className="ui-input" style={{ height: 52 }}>
+        <div className="ui-finder">
+          <label className="ui-search">
             <Search {...ICON} />
             <input
+              ref={searchBox}
+              type="search"
+              enterKeyHint="search"
               aria-label={t("Search internships")}
-              className="flex-1 outline-none bg-transparent"
               placeholder={t("Search by title, company or keyword")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-          </div>
-          <div className="grid gap-3 md:grid-cols-4">
-            <Select aria-label={t("District")} value={district} onChange={(e) => setDistrict(e.target.value)} placeholder={t("Any district")} options={(meta?.districts ?? []).map((d) => ({ value: d, label: d }))} />
-            <Select
-              aria-label={t("Pay")}
-              value={paid}
-              onChange={(e) => setPaid(e.target.value)}
-              placeholder={t("Paid or unpaid")}
-              options={[
-                { value: "true", label: t("Paid") },
-                { value: "false", label: t("Unpaid") },
-              ]}
-            />
-            <Select aria-label={t("Duration")} value={maxMonths} onChange={(e) => setMaxMonths(e.target.value)} placeholder={t("Any duration")} options={DURATIONS.map((m) => ({ value: String(m), label: t("Up to {n} months", { n: m }) }))} />
-            <Select
-              aria-label={t("Work mode")}
-              value={workMode}
-              onChange={(e) => setWorkMode(e.target.value)}
-              placeholder={t("Any work mode")}
-              options={(["ONSITE", "HYBRID", "REMOTE"] as const).map((m) => ({ value: m, label: t(workModeLabel(m)) }))}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <span className="ui-label">{t("Skills")}</span>
-            <div className="ui-chips">
-              {shownSkills.map((s) => (
-                <Chip key={s} selected={skills.includes(s)} onClick={() => setSkills((all) => (all.includes(s) ? all.filter((x) => x !== s) : [...all, s]))}>
-                  {s}
-                </Chip>
-              ))}
-              {skillOptions.length > 12 && (
-                <button type="button" className="ui-textbtn" onClick={() => setShowAllSkills((v) => !v)}>
-                  <span>{showAllSkills ? t("Show fewer") : t("Show all skills")}</span>
-                </button>
+            {!q && (
+              <kbd className="ui-kbd" aria-hidden title={t("Press / to search")}>
+                /
+              </kbd>
+            )}
+            {q && (
+              <button type="button" className="ui-search-clear" aria-label={t("Clear search")} onClick={() => setQ("")}>
+                <X {...ICON} />
+              </button>
+            )}
+          </label>
+          <div className="ui-fbar" role="group" aria-label={t("Filters")}>
+            <FilterPill label={t("District")} value={district || null}>
+              {(close) => (
+                <OptionList
+                  label={t("District")}
+                  value={district}
+                  anyLabel={t("Any district")}
+                  options={(meta?.districts ?? []).map((d) => ({ value: d, label: d }))}
+                  onPick={(v) => {
+                    setDistrict(v);
+                    close();
+                  }}
+                />
               )}
-            </div>
+            </FilterPill>
+            <FilterPill label={t("Pay")} value={paid === "true" ? t("Paid") : paid === "false" ? t("Unpaid") : null}>
+              {(close) => (
+                <OptionList
+                  label={t("Pay")}
+                  value={paid}
+                  anyLabel={t("Paid or unpaid")}
+                  options={[
+                    { value: "true", label: t("Paid") },
+                    { value: "false", label: t("Unpaid") },
+                  ]}
+                  onPick={(v) => {
+                    setPaid(v);
+                    close();
+                  }}
+                />
+              )}
+            </FilterPill>
+            <FilterPill label={t("Duration")} value={maxMonths ? t("Up to {n} months", { n: maxMonths }) : null}>
+              {(close) => (
+                <OptionList
+                  label={t("Duration")}
+                  value={maxMonths}
+                  anyLabel={t("Any duration")}
+                  options={DURATIONS.map((m) => ({ value: String(m), label: t("Up to {n} months", { n: m }) }))}
+                  onPick={(v) => {
+                    setMaxMonths(v);
+                    close();
+                  }}
+                />
+              )}
+            </FilterPill>
+            <FilterPill label={t("Work mode")} value={workMode ? t(workModeLabel(workMode as "ONSITE")) : null}>
+              {(close) => (
+                <OptionList
+                  label={t("Work mode")}
+                  value={workMode}
+                  anyLabel={t("Any work mode")}
+                  options={(["ONSITE", "HYBRID", "REMOTE"] as const).map((m) => ({ value: m, label: t(workModeLabel(m)) }))}
+                  onPick={(v) => {
+                    setWorkMode(v);
+                    close();
+                  }}
+                />
+              )}
+            </FilterPill>
+            <FilterPill label={t("Skills")} value={skills.length ? `${t("Skills")} · ${skills.length}` : null} wide>
+              {(close) => <SkillPicker options={skillOptions} value={skills} onChange={setSkills} onDone={close} />}
+            </FilterPill>
+            {anyFilter ? (
+              <button
+                type="button"
+                className="ui-textbtn ui-fclear"
+                onClick={() => {
+                  setQ("");
+                  setDistrict("");
+                  setPaid("");
+                  setMaxMonths("");
+                  setWorkMode("");
+                  setSkills([]);
+                }}
+              >
+                <span>{t("Clear all")}</span>
+              </button>
+            ) : null}
           </div>
-          <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="ui-fresult">
             <span className="ui-muted" aria-live="polite">
               {loading && page === 0 ? t("Searching…") : total === 1 ? t("1 internship") : t("{n} internships", { n: total })}
             </span>
-            <div className="flex items-center gap-4 flex-wrap">
-              {anyFilter ? (
-                <button
-                  type="button"
-                  className="ui-textbtn"
-                  onClick={() => {
-                    setQ("");
-                    setDistrict("");
-                    setPaid("");
-                    setMaxMonths("");
-                    setWorkMode("");
-                    setSkills([]);
+            <FilterPill label={t("Sort")} value={null} display={sort === "newest" ? t("Newest") : t("Closing soon")} align="end" quiet>
+              {(close) => (
+                <OptionList
+                  label={t("Sort")}
+                  value={sort}
+                  options={[
+                    { value: "newest", label: t("Newest") },
+                    { value: "deadline", label: t("Closing soon") },
+                  ]}
+                  onPick={(v) => {
+                    setSort(v as "newest" | "deadline");
+                    close();
                   }}
-                >
-                  <span>{t("Clear filters")}</span>
-                </button>
-              ) : null}
-              <Seg
-                label={t("Sort")}
-                value={sort}
-                onChange={setSort}
-                options={[
-                  { value: "newest", label: t("Newest") },
-                  { value: "deadline", label: t("Closing soon") },
-                ]}
-              />
-            </div>
+                />
+              )}
+            </FilterPill>
           </div>
         </div>
       )}

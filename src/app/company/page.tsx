@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, Megaphone, Plus, XCircle } from "lucide-react";
+import { ArrowRight, Clock, Plus, XCircle } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { ApplicationSummary, CompanyDashboard } from "@/lib/types";
 import { ApplicantsTable } from "@/components/company";
+import { Announcements } from "@/components/announcements";
 import { Page } from "@/components/shell";
 import { Button, ErrorNote, ICON, Skeleton, StatCard, Tip } from "@/components/ui";
 
@@ -50,12 +51,7 @@ export default function CompanyHome() {
               {t("The internship office could not verify {company}.", { company: data.companyName })} {data.verificationNote}
             </Tip>
           )}
-          {data.announcements.map((a) => (
-            <Tip key={a.id} info icon={Megaphone}>
-              <span className="ui-medium">{a.title}</span>
-              {a.body && <span className="ui-soft"> {a.body}</span>}
-            </Tip>
-          ))}
+          <Announcements items={data.announcements} />
           <div className="ui-grid-4">
             <StatCard num={data.openInternships} label={t("Open internships")} href="/company/internships" />
             <StatCard num={data.newApplicants} label={t("New applicants")} href="/company/applications" />

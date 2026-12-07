@@ -4,6 +4,7 @@ import { GraduationCap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { qs } from "@/lib/api";
+import { YEARS_OF_STUDY } from "@/lib/format";
 import { useApi, useDebounced, useMeta } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { Page as PageT, StudentBrief } from "@/lib/types";
@@ -28,7 +29,7 @@ export default function ManageStudents() {
       <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
         <SearchBox label={t("Search by name, email or student number")} value={q} onChange={setQ} />
         <Select aria-label={t("Department")} value={department} onChange={(e) => setDepartment(e.target.value)} placeholder={t("All departments")} options={(meta?.departments ?? []).map((d) => ({ value: d, label: t(d) }))} />
-        <Select aria-label={t("Year of study")} value={year} onChange={(e) => setYear(e.target.value)} placeholder={t("All years")} options={[1, 2, 3, 4, 5].map((y) => ({ value: String(y), label: t("Year {n}", { n: y }) }))} />
+        <Select aria-label={t("Year of study")} value={year} onChange={(e) => setYear(e.target.value)} placeholder={t("All years")} options={YEARS_OF_STUDY.map((y) => ({ value: String(y), label: t("Year {n}", { n: y }) }))} />
       </div>
       {error && <ErrorNote message={error.message} />}
       {loading && !data ? (

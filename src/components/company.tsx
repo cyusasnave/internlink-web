@@ -10,7 +10,7 @@ import { useApi, useMeta, useUnsavedWarning } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { ApplicationSummary, CompanyProfile, InternshipDetail, InternshipRequest, InternshipSummary, WorkMode } from "@/lib/types";
-import { Avatar, Button, Chip, cx, EmptyState, ErrorNote, Field, ICON, Input, InternshipCard, Select, StatusChip, TextArea, Toggle, workModeLabel } from "./ui";
+import { Avatar, Button, Chip, cx, EmptyState, ErrorNote, Field, ICON, Input, InternshipCard, RequiredNote, Select, StatusChip, TextArea, Toggle, workModeLabel } from "./ui";
 
 /** Applicants with shortlist stars; rows open the application. */
 export function ApplicantsTable({ rows, onChange, showInternship = true }: { rows: ApplicationSummary[]; onChange: (a: ApplicationSummary) => void; showInternship?: boolean }) {
@@ -189,11 +189,12 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
   return (
     <div className="ui-split">
     <form onSubmit={submit} className="ui-card ui-pad-l flex flex-col gap-6 min-w-0" noValidate>
+      <RequiredNote />
       {error && <ErrorNote message={error} />}
-      <Field label={t("Title")} htmlFor="title" error={errors.title} help={t("For example: Software Engineering Intern")}>
+      <Field required label={t("Title")} htmlFor="title" error={errors.title} help={t("For example: Software Engineering Intern")}>
         <Input id="title" value={f.title} maxLength={160} onChange={(e) => set("title", e.target.value)} />
       </Field>
-      <Field label={t("About the internship")} htmlFor="description" error={errors.description}>
+      <Field required label={t("About the internship")} htmlFor="description" error={errors.description}>
         <TextArea id="description" value={f.description} onChange={(e) => set("description", e.target.value)} />
       </Field>
       <div className="grid gap-5 md:grid-cols-2">
@@ -203,22 +204,22 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
         <Field label={t("What you look for")} htmlFor="req" help={t("One point per line.")}>
           <TextArea id="req" value={f.requirements} onChange={(e) => set("requirements", e.target.value)} />
         </Field>
-        <Field label={t("District")} htmlFor="district" error={errors.district}>
+        <Field required label={t("District")} htmlFor="district" error={errors.district}>
           <Select id="district" value={f.district} onChange={(e) => set("district", e.target.value)} placeholder={t("Choose a district")} options={(meta?.districts ?? []).map((d) => ({ value: d, label: d }))} />
         </Field>
-        <Field label={t("Work mode")} htmlFor="mode">
+        <Field required label={t("Work mode")} htmlFor="mode">
           <Select id="mode" value={f.workMode} onChange={(e) => set("workMode", e.target.value as WorkMode)} options={(["ONSITE", "HYBRID", "REMOTE"] as const).map((m) => ({ value: m, label: t(workModeLabel(m)) }))} />
         </Field>
-        <Field label={t("Duration")} htmlFor="months" error={errors.durationMonths}>
+        <Field required label={t("Duration")} htmlFor="months" error={errors.durationMonths}>
           <Select id="months" value={String(f.durationMonths)} onChange={(e) => set("durationMonths", Number(e.target.value))} options={[1, 2, 3, 4, 5, 6, 9, 12].map((m) => ({ value: String(m), label: m === 1 ? t("1 month") : t("{n} months", { n: m }) }))} />
         </Field>
-        <Field label={t("Places")} htmlFor="slots" error={errors.slots}>
+        <Field required label={t("Places")} htmlFor="slots" error={errors.slots}>
           <Input id="slots" type="number" min={1} max={100} value={f.slots} onChange={(e) => set("slots", Math.max(1, Number(e.target.value) || 1))} />
         </Field>
-        <Field label={t("Application deadline")} htmlFor="deadline" error={errors.deadline}>
+        <Field required label={t("Application deadline")} htmlFor="deadline" error={errors.deadline}>
           <Input id="deadline" type="date" min={today} value={f.deadline} onChange={(e) => set("deadline", e.target.value)} />
         </Field>
-        <Field label={t("Start date (optional)")} htmlFor="start" error={errors.startDate}>
+        <Field label={t("Start date")} htmlFor="start" error={errors.startDate}>
           <Input id="start" type="date" min={f.deadline || today} value={f.startDate ?? ""} onChange={(e) => set("startDate", e.target.value || null)} />
         </Field>
       </div>
@@ -226,7 +227,7 @@ export function InternshipForm({ initial, id }: { initial?: InternshipRequest; i
         <Toggle on={f.paid} onChange={(v) => set("paid", v)} label={t("Paid internship")} />
         <span className="ui-medium">{t("Paid internship")}</span>
         {f.paid && (
-          <Field label={t("Monthly stipend in RWF (optional)")} htmlFor="stipend" className="min-w-[240px]">
+          <Field label={t("Monthly stipend in RWF")} htmlFor="stipend" className="min-w-[240px]">
             <Input id="stipend" type="number" min={0} step={1000} value={f.stipendRwf ?? ""} onChange={(e) => set("stipendRwf", e.target.value === "" ? null : Number(e.target.value))} />
           </Field>
         )}

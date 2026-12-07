@@ -102,16 +102,28 @@ export const api = {
 };
 
 /** Downloads or opens a protected file (CV, CSV) using the stored token. */
-export async function openFile(path: string, filename: string, download = false) {
+/** CV formats students can upload; the API checks the same list. */
+export const CV_ACCEPT = ".pdf,.doc,.docx,.odt,.rtf,.txt,.png,.jpg,.jpeg,.webp";
+const CV_EXT = /\.(pdf|docx?|odt|rtf|txt|png|jpe?g|webp)$/i;
+const PREVIEWABLE = /\.(pdf|png|jpe?g|webp|txt)$/i;
+
+export const isCvFile = (name: string) => CV_EXT.test(name);
+/** Browsers can show PDFs, images and text directly; Word, ODT and RTF are downloaded. */
+export const canPreview = (name: string) => PREVIEWABLE.test(name);
+
+export async function openFile(path: string, filename: string, download = !canPreview(filename)) {
+  // Open the tab during the click, before the download starts, so pop-up blockers allow it.
+  const tab = download ? null : window.open("", "_blank");
   const token = getToken();
   const res = await fetch(apiUrl(path), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) {
+    tab?.close();
     const data = safeJson(await res.text()) as { message?: string } | null;
     throw new ApiError(res.status, "download", data?.message ?? "That file could not be opened.");
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
-  if (download) {
+  if (download || !tab) {
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
@@ -119,7 +131,8 @@ export async function openFile(path: string, filename: string, download = false)
     a.click();
     a.remove();
   } else {
-    window.open(url, "_blank", "noopener");
+    tab.opener = null;
+    tab.location.href = url;
   }
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

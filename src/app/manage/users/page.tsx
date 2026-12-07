@@ -12,7 +12,7 @@ import { useToast } from "@/lib/toast";
 import type { Page as PageT, Role, UserRow } from "@/lib/types";
 import { AdminOnly, Pager, SearchBox } from "@/components/manage";
 import { Page, roleLabel } from "@/components/shell";
-import { Avatar, Button, EmptyState, ErrorNote, Field, Input, Select, Skeleton, TextButton , PasswordInput} from "@/components/ui";
+import { Avatar, Button, EmptyState, ErrorNote, Field, Input, PasswordInput, RequiredNote, Select, Skeleton, TextButton } from "@/components/ui";
 
 const ROLES: Role[] = ["STUDENT", "COMPANY", "COORDINATOR", "SUPER_ADMIN"];
 
@@ -76,18 +76,19 @@ function Users_() {
         <form onSubmit={create} className="ui-card ui-pad flex flex-col gap-4 max-w-[860px]" noValidate>
           <h2 className="ui-heading-m">{t("Add staff account")}</h2>
           <p className="ui-muted">{t("Students and companies sign up themselves. Add coordinators and super admins here.")}</p>
+          <RequiredNote />
           {formError && <ErrorNote message={formError} />}
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label={t("Full name")} htmlFor="n">
+            <Field required label={t("Full name")} htmlFor="n">
               <Input id="n" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
             </Field>
-            <Field label={t("Email")} htmlFor="e">
+            <Field required label={t("Email")} htmlFor="e">
               <Input id="e" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </Field>
-            <Field label={t("First password")} htmlFor="p" help={t("At least 8 characters. Ask them to change it.")}>
+            <Field required label={t("First password")} htmlFor="p" help={t("At least 8 characters. Ask them to change it.")}>
               <PasswordInput id="p" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </Field>
-            <Field label={t("Role")} htmlFor="r">
+            <Field required label={t("Role")} htmlFor="r">
               <Select id="r" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })} options={(["COORDINATOR", "SUPER_ADMIN"] as const).map((r) => ({ value: r, label: t(roleLabel(r)) }))} />
             </Field>
           </div>

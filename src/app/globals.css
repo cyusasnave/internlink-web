@@ -56,6 +56,9 @@ html .ui-side-item .ui-badge {
   white-space: pre-wrap;
   word-break: break-word;
 }
+.ui-bubble {
+  align-self: flex-start;
+}
 .ui-bubble.is-mine {
   align-self: flex-end;
   background: var(--charcoal-900);
@@ -384,3 +387,233 @@ html .ui-idrow > .min-w-0 { flex: 1 1 10rem; }
 /* Meta lines that mix text and a link flow as one sentence; long emails and URLs may break. */
 html .ui-meta span.ui-meta-text { display: inline; min-width: 0; }
 html .ui-meta .ui-link { white-space: normal; overflow-wrap: anywhere; }
+
+/* Sidebar stays fixed to the window while the page scrolls; its own list scrolls if the window is short. */
+@media (min-width: 901px) {
+  html .ui-app { align-items: flex-start; }
+  html .ui-app > .ui-side { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* Required fields: red asterisk after the label (contrast 5.6:1 on white). */
+html .ui-req { color: var(--red-600); margin-left: 4px; font-weight: 600; }
+
+/* Text fields: the focus ring sits on the border (2px, inside), so it never crowds the text. */
+html .ui-input:focus-visible, html .ui-input:focus { outline: none; border-color: var(--green-600); box-shadow: inset 0 0 0 1px var(--green-600); }
+html .ui-field.is-error .ui-input:focus, html .ui-field.is-error .ui-input:focus-visible { border-color: var(--red-600); box-shadow: none; }
+
+/* Message box: one line to start, grows to about six, text has room on every side; Send stays level. */
+html .ui-composer { align-items: flex-end; }
+html .ui-composer .ui-composer-input { flex: 1; min-width: 0; height: 48px; min-height: 48px; max-height: 168px; padding: 11px 16px; line-height: 24px; border-radius: 20px; resize: none; overflow-y: auto; }
+html .ui-composer .ui-btn { flex: none; }
+
+/* Profile preview: label above value, two or three columns as space allows. */
+html .ui-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 24px; margin: 0; }
+html .ui-dl dt { color: var(--grey-500); font-size: 14px; line-height: 20px; margin-bottom: 2px; }
+html .ui-dl dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---------- Message box, WhatsApp / iMessage style ---------- */
+html .ui-composer { display: flex; align-items: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--grey-100); }
+html .ui-composer .ui-composer-input {
+  flex: 1; min-width: 0; height: 44px; min-height: 44px; max-height: 140px;
+  padding: 10px 18px; font-size: 16px; line-height: 22px;
+  border-radius: 22px; border: 1px solid var(--grey-200); background: var(--grey-50);
+  resize: none; overflow-y: hidden;
+}
+html .ui-composer .ui-composer-input:focus { background: var(--white); }
+html .ui-sendbtn {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--charcoal-900); color: var(--white);
+  transition: background-color .15s, transform .1s;
+}
+html .ui-sendbtn svg { width: 22px; height: 22px; stroke-width: 2.25; }
+html .ui-sendbtn:active:not(:disabled) { transform: scale(.94); }
+html .ui-sendbtn:disabled { background: var(--grey-200); color: var(--grey-500); cursor: default; }
+html .ui-sendbtn:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+html .ui-chat-offline { margin: 0; padding: 8px 16px 0; font-size: 13px; line-height: 18px; color: var(--grey-500); border-top: 1px solid var(--grey-100); }
+html .ui-chat-offline + .ui-composer { border-top: 0; padding-top: 8px; }
+@media (min-width: 641px) {
+  html .ui-composer { padding: 14px 24px; }
+  html .ui-chat-offline { padding: 8px 24px 0; }
+}
+
+/* Phones: an open conversation takes the whole screen (no tab bar), like a messaging app. */
+@media (max-width: 900px) {
+  html:has(.ui-inbox-chat .ui-chat-head) .ui-tabbar { display: none; }
+  html:has(.ui-inbox-chat .ui-chat-head) .ui-main { padding-bottom: env(safe-area-inset-bottom); }
+  html:has(.ui-inbox-chat .ui-chat-head) .ui-content { padding-bottom: 12px; }
+  html:has(.ui-inbox-chat .ui-chat-head) .ui-inbox-chat { height: calc(100dvh - 92px - env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Internship finder: search, filter buttons, menus ---------- */
+html .ui-finder { display: flex; flex-direction: column; gap: 12px; }
+html .ui-search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 18px; border-radius: 26px; background: var(--white); border: 1px solid var(--grey-200); box-shadow: var(--shadow-rest); color: var(--grey-500); cursor: text; }
+html .ui-search:focus-within { border-color: var(--green-600); box-shadow: inset 0 0 0 1px var(--green-600); }
+html .ui-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font: 400 16px/24px var(--font-sans); color: var(--charcoal-900); }
+html .ui-search input::-webkit-search-cancel-button { display: none; }
+html .ui-search-clear { width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; color: var(--grey-500); cursor: pointer; }
+html .ui-search-clear:hover { background: var(--grey-100); }
+html .ui-search-s { height: 44px; border-radius: 22px; box-shadow: none; background: var(--grey-50); }
+
+html .ui-fbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html .ui-fpill-wrap { position: relative; flex: none; }
+html .ui-fpill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 16px; border-radius: 20px; border: 1px solid var(--grey-300); background: var(--white); color: var(--charcoal-900); font: 500 15px/20px var(--font-sans); cursor: pointer; white-space: nowrap; }
+html .ui-fpill:hover { border-color: var(--charcoal-900); }
+html .ui-fpill.is-active { background: var(--charcoal-900); border-color: var(--charcoal-900); color: var(--white); }
+html .ui-fpill.is-quiet { border-color: transparent; background: none; padding: 0 8px 0 12px; }
+html .ui-fpill.is-quiet:hover { background: var(--grey-100); }
+html .ui-fpill:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+html .ui-fpill-chev { width: 16px; height: 16px; transition: transform .15s; }
+html .ui-fpill-chev.is-open { transform: rotate(180deg); }
+html .ui-fclear { margin-left: 4px; }
+html .ui-fresult { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+
+html .ui-pop { position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; min-width: 260px; max-width: min(92vw, 360px); background: var(--white); border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.14), 0 0 0 1px var(--grey-100); padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+html .ui-pop.is-wide { width: 420px; max-width: min(92vw, 420px); padding: 12px; }
+html .ui-pop.is-end { left: auto; right: 0; }
+html .ui-pop-head { display: none; align-items: center; justify-content: space-between; padding: 4px 4px 8px 8px; }
+html .ui-pop-backdrop { display: none; }
+html .ui-optlist { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; }
+html .ui-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; text-align: left; font: 400 16px/22px var(--font-sans); color: var(--charcoal-900); cursor: pointer; width: 100%; }
+html .ui-opt:hover { background: var(--grey-50); }
+html .ui-opt[aria-checked="true"] { font-weight: 600; }
+html .ui-opt > svg { width: 18px; height: 18px; color: var(--green-600); flex: none; }
+html .ui-opt:focus-visible { outline: 2px solid var(--green-600); outline-offset: -2px; }
+html .ui-skillgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; max-height: 300px; overflow-y: auto; align-content: start; }
+html .ui-opt-check { justify-content: flex-start; }
+html .ui-pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--grey-100); }
+
+/* Phones: filters scroll sideways in one row; menus open as a bottom sheet. */
+@media (max-width: 640px) {
+  html .ui-fbar { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none; }
+  html .ui-fbar::-webkit-scrollbar { display: none; }
+  html .ui-pop-backdrop { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.32); }
+  html .ui-pop, html .ui-pop.is-wide, html .ui-pop.is-end {
+    position: fixed; z-index: 61; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; min-width: 0;
+    max-height: 80dvh; border-radius: 20px 20px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  html .ui-pop-head { display: flex; }
+  html .ui-optlist { max-height: none; }
+  html .ui-skillgrid { max-height: 45dvh; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+  html .ui-pop { animation: ui-sheet-in .2s ease-out; }
+  @keyframes ui-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* ---------- Segmented tabs: one line always ---------- */
+html .ui-seg { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+html .ui-seg::-webkit-scrollbar { display: none; }
+html .ui-seg button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html .ui-seg-count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--grey-200); color: var(--grey-700); font: 600 13px/22px var(--font-sans); text-align: center; }
+html .ui-seg button.is-on .ui-seg-count { background: var(--charcoal-900); color: var(--white); }
+/* Phones: the control spans the width; segments share it, and it scrolls if they don't fit. */
+@media (max-width: 640px) {
+  html .ui-seg { display: flex; width: 100%; align-self: stretch; }
+  html .ui-seg button { flex: 1 0 auto; padding: 0 14px; }
+}
+
+/* ---------- List rows on phones: title keeps the width, extras go on a second line ---------- */
+@media (max-width: 640px) {
+  html .ui-row-card { --lead: 52px; column-gap: 12px; row-gap: 10px; align-items: flex-start; padding: 16px; }
+  html .ui-row-card:has(> .ui-checkbox) { --lead: 44px; }
+  html .ui-row-card:has(> .ui-checkbox) > .ui-clogo { display: none; }
+  html .ui-row-card > .min-w-0.flex-1 { flex: 1 1 calc(100% - var(--lead)); }
+  html .ui-row-card > .min-w-0.flex-1 + * { margin-left: var(--lead); }
+  html .ui-row-card > .min-w-0.flex-1 ~ * { align-self: center; }
+}
+
+/* Phones: section titles one step smaller (20/28, like iOS Title 3) so they sit on one line beside "See all". */
+@media (max-width: 640px) {
+  html .ui-heading-m { font-size: 20px; line-height: 28px; }
+  html .ui-heading-l { font-size: 28px; line-height: 34px; }
+  html h2.ui-heading-m { min-width: 0; }
+}
+html .ui-tip > .ui-tip-close { width: 36px; height: 36px; margin: -8px -8px -8px auto; color: var(--grey-500); }
+html .ui-tip > .ui-tip-close:hover { background: rgba(0,0,0,.05); color: var(--charcoal-900); }
+
+/* ---------- Colour tokens the design system lacks ---------- */
+:root { --grey-200: #E3E6E8; color-scheme: light; }
+
+/* ---------- Dark mode: true black page, near-black cards, soft white text ----------
+   Text is #EAEAEA, not pure white, to avoid glare on black. Contrast on cards (#121212):
+   main text 15.6:1, secondary text 7.4:1, green links 9.7:1, red 7.5:1 (WCAG AAA for body text). */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --grey-50: #000000;     /* page background */
+  --white: #121212;       /* cards, inputs, menus */
+  --grey-100: #1E1E1E;    /* subtle fills, dividers */
+  --grey-200: #2A2A2A;
+  --grey-300: #3A3A3A;    /* borders */
+  --grey-500: #A3A3A3;    /* secondary text */
+  --grey-700: #C8C8C8;
+  --charcoal-900: #EAEAEA;/* main text and primary buttons */
+  --charcoal-700: #D0D0D0;
+  --green-600: #6FCF7F;
+  --green-300: #2E7D32;
+  --green-50: #0E2213;
+  --red-600: #FF7B7B;
+  --red-50: #2A1111;
+  --shadow-rest: 0 0 0 1px #1E1E1E;
+  --shadow-raised: 0 0 0 1px #2A2A2A, 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+html[data-theme="dark"] body { background: #000; color: var(--charcoal-900); }
+/* Sections that are dark by design (footer, stats, sign-in panel, banners, the My list bar, toasts)
+   keep their original "on dark" colours; only their background moves closer to black. */
+html[data-theme="dark"] :is(.lp-dark, .lp-stats-panel, .au-panel, .ui-announce, .ui-cartbar, .ui-toast) {
+  --white: #EAEAEA;
+  --grey-50: #F7F7F7;
+  --grey-100: #EEF0F1;
+  --grey-200: #E3E6E8;
+  --grey-300: #D0D5D9;
+  --grey-500: #6B7378;
+  --grey-700: #3D454B;
+  --charcoal-900: #1B2126;
+  --charcoal-700: #2C343A;
+  --green-600: #2E7D32;
+  --green-300: #81C784;
+  --green-50: #EAF4EC;
+  --red-600: #C62828;
+  --red-50: #FDECEC;
+  background: #141414;
+  color: #EAEAEA;
+}
+html[data-theme="dark"] :is(.ui-cartbar, .ui-toast) { background: #1E1E1E; box-shadow: 0 0 0 1px #2A2A2A, 0 16px 40px rgba(0, 0, 0, 0.7); }
+/* Bright brand fills become deep greens so nothing glares. */
+html[data-theme="dark"] .ui-photo-green { background: #163D22; }
+html[data-theme="dark"] .ui-clogo-green { background: #1D4A2A; color: #CFEFD5; }
+html[data-theme="dark"] .ui-photo-label { background: rgba(18, 18, 18, 0.85); }
+html[data-theme="dark"] .ui-photo-shape { color: rgba(255, 255, 255, 0.08); }
+/* Frosted bars. */
+html[data-theme="dark"] .ui-tabbar { background: rgba(10, 10, 10, 0.88); border-top-color: #1E1E1E; }
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="dark"] .ui-tabbar { background: #0A0A0A; }
+}
+/* Switches: a light knob on every track. */
+html[data-theme="dark"] .ui-toggle::after { background: #F2F2F2; box-shadow: none; }
+/* Chat: your messages in a deep green, theirs in dark grey, like messaging apps in dark mode. */
+html[data-theme="dark"] .ui-bubble { background: #1E1E1E; color: #EAEAEA; }
+html[data-theme="dark"] .ui-bubble.is-mine { background: #1D4A2A; color: #F2F2F2; }
+/* Primary buttons are light in dark mode; keep their text dark and readable. */
+html[data-theme="dark"] .ui-sendbtn:not(:disabled) { background: #EAEAEA; color: #121212; }
+html[data-theme="dark"] img { opacity: 0.92; }
+html[data-theme="dark"] ::selection { background: #2E7D32; color: #fff; }
+
+/* Search shortcut hint ("/"), shown on computers only. */
+html .ui-kbd { display: none; min-width: 24px; height: 24px; padding: 0 6px; margin-right: 10px; border-radius: 6px; border: 1px solid var(--grey-300); color: var(--grey-500); font: 500 13px/22px var(--font-sans); text-align: center; }
+@media (hover: hover) and (pointer: fine) { html .ui-kbd { display: inline-block; } }
+
+/* Phones: the top bar stays in reach while long lists scroll (notifications, account menu). */
+@media (max-width: 900px) {
+  html .ui-top:not(:has(.ui-top-actions)) {
+    position: sticky; top: 0; z-index: 25;
+    background: color-mix(in srgb, var(--grey-50) 88%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px);
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-transparency: reduce) {
+  html .ui-top { background: var(--grey-50); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Card grids: as many columns as fit at 288px or wider (1 on phones, 2 on small laptops, 3-4 on wide screens). */
+html .ui-grid-3 { grid-template-columns: repeat(auto-fill, minmax(min(288px, 100%), 1fr)); }
+@media (min-width: 1700px) { html .ui-grid-3 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }

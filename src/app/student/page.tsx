@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Megaphone, Search, Send } from "lucide-react";
+import { ArrowRight, Search, Send } from "lucide-react";
 import { useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import { firstName, fmtDate, fmtDateTime } from "@/lib/format";
@@ -9,6 +9,7 @@ import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { InternshipSummary, StudentDashboard } from "@/lib/types";
 import { useStudentActions } from "@/components/internships";
+import { Announcements } from "@/components/announcements";
 import { Page } from "@/components/shell";
 import { Button, CompanyLogo, EmptyState, ErrorNote, ICON, InternshipCard, Skeleton, StatCard, StatusChip, Tip } from "@/components/ui";
 
@@ -51,12 +52,7 @@ export default function StudentHome() {
               {t("Your profile is {n}% done. Finish it and add your CV so you can send applications.", { n: data.profileCompletion })}
             </Tip>
           )}
-          {data.announcements.map((a) => (
-            <Tip key={a.id} info icon={Megaphone}>
-              <span className="ui-medium">{a.title}</span>
-              {a.body && <span className="ui-soft"> {a.body}</span>}
-            </Tip>
-          ))}
+          <Announcements items={data.announcements} />
           <div className="ui-grid-4">
             <StatCard num={data.inList} label={t("In my list")} href="/student/list" />
             <StatCard num={sent} label={t("Applications sent")} href="/student/applications" />

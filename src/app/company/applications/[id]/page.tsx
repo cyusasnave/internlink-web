@@ -146,13 +146,13 @@ export default function CompanyApplication() {
 
               {panel === "interview" && (
                 <form onSubmit={schedule} className="flex flex-col gap-4" noValidate>
-                  <Field label={t("Date and time")} htmlFor="when">
+                  <Field required label={t("Date and time")} htmlFor="when">
                     <Input id="when" type="datetime-local" value={when} min={toLocalInput(new Date().toISOString())} onChange={(e) => setWhen(e.target.value)} />
                   </Field>
-                  <Field label={t("Where")} htmlFor="where" help={t("An address, or a video call link.")}>
+                  <Field required label={t("Where")} htmlFor="where" help={t("An address, or a video call link.")}>
                     <Input id="where" value={where} maxLength={255} onChange={(e) => setWhere(e.target.value)} />
                   </Field>
-                  <Field label={t("Note for the student (optional)")} htmlFor="inote">
+                  <Field label={t("Note for the student")} htmlFor="inote">
                     <TextArea id="inote" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
                   </Field>
                   <div className="flex gap-2 flex-wrap">
@@ -171,7 +171,7 @@ export default function CompanyApplication() {
                       ? t("Accept {name} for {title}? They will get a notification and an email.", { name: a.student.fullName, title: a.internship.title })
                       : t("Decline {name}? They will get a notification and an email.", { name: a.student.fullName })}
                   </p>
-                  <Field label={t("Message to the student (optional)")} htmlFor="dnote">
+                  <Field label={t("Message to the student")} htmlFor="dnote">
                     <TextArea id="dnote" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
                   </Field>
                   <div className="flex gap-2 flex-wrap">

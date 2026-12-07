@@ -44,10 +44,10 @@ function LoginForm() {
         <p className="ui-muted">{t("Sign in to see your internships and applications.")}</p>
       </div>
       {error && <ErrorNote message={error} />}
-      <Field label={t("Email")} htmlFor="email">
+      <Field required label={t("Email")} htmlFor="email">
         <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
-      <Field label={t("Password")} htmlFor="password">
+      <Field required label={t("Password")} htmlFor="password">
         <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </Field>
       <Link className="ui-link" href="/forgot-password">

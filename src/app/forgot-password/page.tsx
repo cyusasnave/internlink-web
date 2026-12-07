@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <Tip icon={CheckCircle2}>{t("If an account uses {email}, a link is on its way. Check your inbox.", { email })}</Tip>
         ) : (
           <>
-            <Field label={t("Email")} htmlFor="email">
+            <Field required label={t("Email")} htmlFor="email">
               <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <Button type="submit" variant="primary" block loading={busy}>

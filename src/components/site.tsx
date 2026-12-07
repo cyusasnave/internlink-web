@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { homePath, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import type { Announcement } from "@/lib/types";
-import { AudioGuide, LanguageSwitch } from "./shell";
+import { AudioGuide, LanguageSwitch, ThemeToggle } from "./shell";
 import { Button, ICON, Logo } from "./ui";
 
 export function AnnouncementBar() {
@@ -47,6 +47,7 @@ export function TopNav() {
         </nav>
         <div className="ui-nav-actions">
           <AudioGuide />
+          <ThemeToggle />
           <LanguageSwitch />
           {user ? (
             <Button variant="primary" href={homePath(user.role)}>

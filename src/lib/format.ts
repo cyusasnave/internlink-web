@@ -66,3 +66,6 @@ export function toLocalInput(iso: string | null) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** InternLink is for third- and fourth-year students only (the API enforces the same rule). */
+export const YEARS_OF_STUDY = [3, 4] as const;
