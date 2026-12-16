@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -32,6 +33,16 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           ))}
         </ul>
         <p style={{ color: "var(--grey-300)" }}>{t("For School of ICT students at the University of Rwanda and the companies that hire them.")}</p>
+        <div className="ui-photo au-photo">
+          <Image
+            src="/images/landing/login-students.jpg"
+            alt={t("Students studying together on the grass with laptops")}
+            fill
+            sizes="(max-width: 1024px) 0px, 560px"
+            quality={82}
+            style={{ objectFit: "cover", objectPosition: "50% 45%" }}
+          />
+        </div>
       </aside>
     </div>
   );

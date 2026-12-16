@@ -617,3 +617,32 @@ html .ui-kbd { display: none; min-width: 24px; height: 24px; padding: 0 6px; mar
 /* Card grids: as many columns as fit at 288px or wider (1 on phones, 2 on small laptops, 3-4 on wide screens). */
 html .ui-grid-3 { grid-template-columns: repeat(auto-fill, minmax(min(288px, 100%), 1fr)); }
 @media (min-width: 1700px) { html .ui-grid-3 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+
+/* Phones: hero tick list is a tidy left-aligned list, centred as a block. */
+@media (max-width: 640px) {
+  html .lp-hero .ui-checks-row { flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; text-align: left; gap: 10px; }
+}
+
+/* ---------- Landing and sign-in photos (from the design screens) ---------- */
+/* Feature panels and the closing section: the photo fills the panel, a card sits on it. */
+html .lp-photo-art { position: relative; overflow: hidden; padding: 32px; justify-content: flex-end; align-items: flex-start; }
+html .lp-photo-art > .ui-photo { position: absolute; inset: 0; width: auto; height: auto; max-width: none; padding: 0; border-radius: 0; }
+html .lp-photo-art > .lp-photo-card { position: relative; z-index: 1; width: 100%; }
+html .lp-photo-art-end { align-items: flex-end; justify-content: flex-start; }
+html .lp-photo-art .ui-card, html .lp-photo-art .ui-icard { box-shadow: var(--shadow-raised); }
+html .lp-cta-cards.lp-photo-art { color: var(--charcoal-900); min-height: 420px; }
+/* Placements card bars. */
+html .lp-bar-row { display: grid; grid-template-columns: minmax(0, 150px) 1fr 28px; gap: 12px; align-items: center; }
+html .lp-bar { height: 10px; border-radius: 5px; background: var(--charcoal-900); }
+/* Hero floating cards: keep short lines on one line. */
+html .lp-float .ui-muted { white-space: nowrap; }
+/* Sign-in panel photo. */
+html .au-panel .au-photo { position: relative; overflow: hidden; height: 320px; max-width: none; border-radius: var(--radius-section); padding: 0; }
+/* Hero floats and photo chips keep light surfaces in dark mode too; photos are dimmed a little. */
+html[data-theme="dark"] .ui-photo img { opacity: 1; filter: brightness(0.88); }
+@media (max-width: 640px) {
+  html .lp-photo-art { min-height: 360px; padding: 16px; }
+  html .lp-bar-row { grid-template-columns: minmax(0, 120px) 1fr 24px; gap: 8px; }
+  html .lp-hero .ui-photo .lp-chiprow { flex-wrap: nowrap; overflow: hidden; }
+  html .lp-hero .ui-photo .lp-chiprow .ui-chip:nth-child(n + 3) { display: none; }
+}
